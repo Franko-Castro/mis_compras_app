@@ -23,8 +23,10 @@ class _ProductoDetalleState extends State<ProductoDetalle> {
   @override
   void initState() {
     super.initState();
-    int idProducto = int.tryParse(widget.producto['id_producto'].toString()) ?? 0;
-    int idVendedor = int.tryParse(widget.producto['id_vendedor'].toString()) ?? 0;
+    int idProducto =
+        int.tryParse(widget.producto['id_producto'].toString()) ?? 0;
+    int idVendedor =
+        int.tryParse(widget.producto['id_vendedor'].toString()) ?? 0;
     _currentImage = widget.producto['imagen']?.toString() ?? '';
     _resenasFuture = obtenerResenas(idProducto);
     _vendedorFuture = obtenerUsuario(idVendedor);
@@ -36,14 +38,16 @@ class _ProductoDetalleState extends State<ProductoDetalle> {
     TextEditingController comentarioController = TextEditingController();
 
     showDialog(
-      context: context,
-      builder: (context) {
-        return StatefulBuilder(
-          builder: (context, setStateDialog) {
+        context: context,
+        builder: (context) {
+          return StatefulBuilder(builder: (context, setStateDialog) {
             return AlertDialog(
               backgroundColor: Colors.white.withOpacity(0.95),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
-              title: const Text("Calificar Producto", style: TextStyle(fontWeight: FontWeight.bold, color: Color(0xFF1E5CA3))),
+              shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(24)),
+              title: const Text("Calificar Producto",
+                  style: TextStyle(
+                      fontWeight: FontWeight.bold, color: Color(0xFF1E5CA3))),
               content: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
@@ -85,38 +89,48 @@ class _ProductoDetalleState extends State<ProductoDetalle> {
               actions: [
                 TextButton(
                   onPressed: () => Navigator.pop(context),
-                  child: const Text("Cancelar", style: TextStyle(color: Colors.grey, fontWeight: FontWeight.bold)),
+                  child: const Text("Cancelar",
+                      style: TextStyle(
+                          color: Colors.grey, fontWeight: FontWeight.bold)),
                 ),
                 ElevatedButton(
                   onPressed: () async {
                     Navigator.pop(context);
-                    int idUsuario = 1; // Por defecto 1 (Usuario invitado / cliente)
-                    int idProducto = int.tryParse(widget.producto['id_producto'].toString()) ?? 0;
-                    
-                    var res = await enviarResena(idProducto, idUsuario, rating, comentarioController.text);
+                    int idUsuario =
+                        1; // Por defecto 1 (Usuario invitado / cliente)
+                    int idProducto = int.tryParse(
+                            widget.producto['id_producto'].toString()) ??
+                        0;
+
+                    var res = await enviarResena(idProducto, idUsuario, rating,
+                        comentarioController.text);
                     if (!mounted) return;
                     if (res['exito'] == true) {
-                      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text("¡Reseña guardada!"), backgroundColor: Colors.green));
+                      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+                          content: Text("¡Reseña guardada!"),
+                          backgroundColor: Colors.green));
                       setState(() {
                         _resenasFuture = obtenerResenas(idProducto);
                       });
                     } else {
-                      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(res['mensaje'] ?? "Error"), backgroundColor: Colors.red));
+                      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+                          content: Text(res['mensaje'] ?? "Error"),
+                          backgroundColor: Colors.red));
                     }
                   },
                   style: ElevatedButton.styleFrom(
                     backgroundColor: const Color(0xFFFF6B00),
                     foregroundColor: Colors.white,
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                    shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12)),
                   ),
-                  child: const Text("Enviar", style: TextStyle(fontWeight: FontWeight.bold)),
+                  child: const Text("Enviar",
+                      style: TextStyle(fontWeight: FontWeight.bold)),
                 ),
               ],
             );
-          }
-        );
-      }
-    );
+          });
+        });
   }
 
   Widget _buildGlassCard({required Widget child, EdgeInsetsGeometry? padding}) {
@@ -167,7 +181,8 @@ class _ProductoDetalleState extends State<ProductoDetalle> {
                 imageUrl,
                 key: ValueKey(imageUrl),
                 fit: BoxFit.cover,
-                errorBuilder: (_, __, ___) => Container(color: Colors.grey[200]),
+                errorBuilder: (_, __, ___) =>
+                    Container(color: Colors.grey[200]),
               ),
             ),
           ),
@@ -199,70 +214,83 @@ class _ProductoDetalleState extends State<ProductoDetalle> {
                                 imageUrl,
                                 key: ValueKey(imageUrl),
                                 fit: BoxFit.cover,
-                                errorBuilder: (_, __, ___) => const Icon(Icons.image, size: 50, color: Colors.grey),
+                                errorBuilder: (_, __, ___) => const Icon(
+                                    Icons.image,
+                                    size: 50,
+                                    color: Colors.grey),
                               ),
                             ),
                           ),
                         ),
                         // Miniaturas (Thumbnails)
                         FutureBuilder<Map<String, dynamic>>(
-                          future: _productoFuture,
-                          builder: (context, snapshot) {
-                            if (!snapshot.hasData || snapshot.data!['exito'] != true) return const SizedBox.shrink();
-                            
-                            var prod = snapshot.data!['producto'];
-                            List extra = prod['imagenes_extra'] ?? [];
-                            
-                            List<String> allImages = [prod['imagen']];
-                            for (var e in extra) {
-                              if (e != null && e.toString().trim().isNotEmpty) {
-                                allImages.add(e.toString());
-                              }
-                            }
-                            
-                            if (allImages.length <= 1) return const SizedBox.shrink();
-                            
-                            return Container(
-                              margin: const EdgeInsets.only(top: 16),
-                              height: 64,
-                              child: ListView.builder(
-                                scrollDirection: Axis.horizontal,
-                                itemCount: allImages.length,
-                                itemBuilder: (context, index) {
-                                  String img = allImages[index];
-                                  bool isSelected = img == _currentImage;
-                                  return GestureDetector(
-                                    onTap: () => setState(() => _currentImage = img),
-                                    child: Container(
-                                      width: 80,
-                                      margin: const EdgeInsets.only(right: 12),
-                                      decoration: BoxDecoration(
-                                        borderRadius: BorderRadius.circular(8),
-                                        border: Border.all(
-                                          color: isSelected ? const Color(0xFFFF6B00) : Colors.transparent,
-                                          width: 2,
-                                        ),
-                                      ),
-                                      child: ClipRRect(
-                                        borderRadius: BorderRadius.circular(6),
-                                        child: Image.network(
-                                          "$baseUrl/imagenes/$img",
-                                          fit: BoxFit.cover,
-                                          errorBuilder: (_,__,___) => const Icon(Icons.image, color: Colors.grey),
-                                        ),
-                                      ),
-                                    ),
-                                  );
+                            future: _productoFuture,
+                            builder: (context, snapshot) {
+                              if (!snapshot.hasData ||
+                                  snapshot.data!['exito'] != true)
+                                return const SizedBox.shrink();
+
+                              var prod = snapshot.data!['producto'];
+                              List extra = prod['imagenes_extra'] ?? [];
+
+                              List<String> allImages = [prod['imagen']];
+                              for (var e in extra) {
+                                if (e != null &&
+                                    e.toString().trim().isNotEmpty) {
+                                  allImages.add(e.toString());
                                 }
-                              ),
-                            );
-                          }
-                        ),
+                              }
+
+                              if (allImages.length <= 1)
+                                return const SizedBox.shrink();
+
+                              return Container(
+                                margin: const EdgeInsets.only(top: 16),
+                                height: 64,
+                                child: ListView.builder(
+                                    scrollDirection: Axis.horizontal,
+                                    itemCount: allImages.length,
+                                    itemBuilder: (context, index) {
+                                      String img = allImages[index];
+                                      bool isSelected = img == _currentImage;
+                                      return GestureDetector(
+                                        onTap: () =>
+                                            setState(() => _currentImage = img),
+                                        child: Container(
+                                          width: 80,
+                                          margin:
+                                              const EdgeInsets.only(right: 12),
+                                          decoration: BoxDecoration(
+                                            borderRadius:
+                                                BorderRadius.circular(8),
+                                            border: Border.all(
+                                              color: isSelected
+                                                  ? const Color(0xFFFF6B00)
+                                                  : Colors.transparent,
+                                              width: 2,
+                                            ),
+                                          ),
+                                          child: ClipRRect(
+                                            borderRadius:
+                                                BorderRadius.circular(6),
+                                            child: Image.network(
+                                              "$baseUrl/imagenes/$img",
+                                              fit: BoxFit.cover,
+                                              errorBuilder: (_, __, ___) =>
+                                                  const Icon(Icons.image,
+                                                      color: Colors.grey),
+                                            ),
+                                          ),
+                                        ),
+                                      );
+                                    }),
+                              );
+                            }),
                       ],
                     ),
                   ),
                   const SizedBox(height: 16),
-                  
+
                   // Título y Precio (Title and Price)
                   _buildGlassCard(
                     padding: const EdgeInsets.all(24),
@@ -271,18 +299,24 @@ class _ProductoDetalleState extends State<ProductoDetalle> {
                       children: [
                         Text(
                           widget.producto['nombre'] ?? '',
-                          style: const TextStyle(fontSize: 28, fontWeight: FontWeight.bold, color: Color(0xFF1E5CA3)),
+                          style: const TextStyle(
+                              fontSize: 28,
+                              fontWeight: FontWeight.bold,
+                              color: Color(0xFF1E5CA3)),
                         ),
                         const SizedBox(height: 8),
                         Text(
                           '\$${widget.producto['precio']}',
-                          style: const TextStyle(fontSize: 28, fontWeight: FontWeight.bold, color: Color(0xFF1E5CA3)),
+                          style: const TextStyle(
+                              fontSize: 28,
+                              fontWeight: FontWeight.bold,
+                              color: Color(0xFF1E5CA3)),
                         ),
                       ],
                     ),
                   ),
                   const SizedBox(height: 16),
-                  
+
                   // Vendedor y Descripción (Seller and Description)
                   _buildGlassCard(
                     padding: const EdgeInsets.all(24),
@@ -291,76 +325,106 @@ class _ProductoDetalleState extends State<ProductoDetalle> {
                       children: [
                         // Seller Info
                         FutureBuilder<Map<String, dynamic>>(
-                          future: _vendedorFuture,
-                          builder: (context, snapshot) {
-                            if (snapshot.connectionState == ConnectionState.waiting) {
-                              return const Center(child: CircularProgressIndicator());
-                            }
-                            
-                            String nombreVendedor = "Tienda Local";
-                            String urlFoto = "https://ui-avatars.com/api/?name=Tienda&background=random";
-                            bool verificado = false;
-                            
-                            if (snapshot.hasData && snapshot.data!['exito'] == true && snapshot.data!['usuario'] != null) {
-                              var usuario = snapshot.data!['usuario'];
-                              nombreVendedor = usuario['nombre'] ?? "Vendedor";
-                              verificado = usuario['verificado'] == 1 || usuario['verificado'] == '1';
-                              
-                              if (usuario['foto_perfil'] != null && usuario['foto_perfil'].toString().isNotEmpty) {
-                                urlFoto = "$baseUrl/php/imagen.php?tipo=perfil&file=${usuario['foto_perfil']}";
-                              } else {
-                                urlFoto = "https://ui-avatars.com/api/?name=${Uri.encodeComponent(nombreVendedor)}&background=random";
+                            future: _vendedorFuture,
+                            builder: (context, snapshot) {
+                              if (snapshot.connectionState ==
+                                  ConnectionState.waiting) {
+                                return const Center(
+                                    child: CircularProgressIndicator());
                               }
-                            }
 
-                            return Row(
-                              children: [
-                                Container(
-                                  width: 48,
-                                  height: 48,
-                                  decoration: BoxDecoration(
-                                    shape: BoxShape.circle,
-                                    border: Border.all(color: Colors.white, width: 2),
-                                    image: DecorationImage(
-                                      image: NetworkImage(urlFoto),
-                                      fit: BoxFit.cover,
+                              String nombreVendedor = "Tienda Local";
+                              String urlFoto =
+                                  "https://ui-avatars.com/api/?name=Tienda&background=random";
+                              bool verificado = false;
+
+                              if (snapshot.hasData &&
+                                  snapshot.data!['exito'] == true &&
+                                  snapshot.data!['usuario'] != null) {
+                                var usuario = snapshot.data!['usuario'];
+                                nombreVendedor =
+                                    usuario['nombre'] ?? "Vendedor";
+                                verificado = usuario['verificado'] == 1 ||
+                                    usuario['verificado'] == '1';
+
+                                if (usuario['foto_perfil'] != null &&
+                                    usuario['foto_perfil']
+                                        .toString()
+                                        .isNotEmpty) {
+                                  urlFoto =
+                                      "$baseUrl/php/imagen.php?tipo=perfil&file=${usuario['foto_perfil']}";
+                                } else {
+                                  urlFoto =
+                                      "https://ui-avatars.com/api/?name=${Uri.encodeComponent(nombreVendedor)}&background=random";
+                                }
+                              }
+
+                              return Row(
+                                children: [
+                                  Container(
+                                    width: 48,
+                                    height: 48,
+                                    decoration: BoxDecoration(
+                                      shape: BoxShape.circle,
+                                      border: Border.all(
+                                          color: Colors.white, width: 2),
+                                      image: DecorationImage(
+                                        image: NetworkImage(urlFoto),
+                                        fit: BoxFit.cover,
+                                      ),
                                     ),
                                   ),
-                                ),
-                                const SizedBox(width: 12),
-                                Expanded(
-                                  child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
-                                    children: [
-                                      if (verificado)
-                                        Row(
-                                          children: const [
-                                            Text("Vendedor Verificado", style: TextStyle(fontSize: 12, color: Colors.black54)),
-                                            SizedBox(width: 4),
-                                            Icon(Icons.verified, size: 14, color: Colors.blue),
-                                          ],
-                                        )
-                                      else
-                                        const Text("Vendedor", style: TextStyle(fontSize: 12, color: Colors.black54)),
-                                      Text(nombreVendedor, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
-                                    ],
+                                  const SizedBox(width: 12),
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        if (verificado)
+                                          Row(
+                                            children: const [
+                                              Text("Vendedor Verificado",
+                                                  style: TextStyle(
+                                                      fontSize: 12,
+                                                      color: Colors.black54)),
+                                              SizedBox(width: 4),
+                                              Icon(Icons.verified,
+                                                  size: 14, color: Colors.blue),
+                                            ],
+                                          )
+                                        else
+                                          const Text("Vendedor",
+                                              style: TextStyle(
+                                                  fontSize: 12,
+                                                  color: Colors.black54)),
+                                        Text(nombreVendedor,
+                                            style: const TextStyle(
+                                                fontWeight: FontWeight.bold,
+                                                fontSize: 16)),
+                                      ],
+                                    ),
                                   ),
-                                ),
-                                const Icon(Icons.favorite_border, color: Colors.pink, size: 28),
-                              ],
-                            );
-                          }
-                        ),
+                                  const Icon(Icons.favorite_border,
+                                      color: Colors.pink, size: 28),
+                                ],
+                              );
+                            }),
                         const Padding(
                           padding: EdgeInsets.symmetric(vertical: 16),
                           child: Divider(color: Colors.black12),
                         ),
                         // Description
-                        const Text("Descripción", style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18, color: Colors.black87)),
+                        const Text("Descripción",
+                            style: TextStyle(
+                                fontWeight: FontWeight.bold,
+                                fontSize: 18,
+                                color: Colors.black87)),
                         const SizedBox(height: 8),
                         Text(
-                          widget.producto['descripcion'] ?? "Este producto no tiene descripción.",
-                          style: const TextStyle(fontSize: 14, color: Colors.black87, height: 1.5),
+                          widget.producto['descripcion'] ??
+                              "Este producto no tiene descripción.",
+                          style: const TextStyle(
+                              fontSize: 14, color: Colors.black87, height: 1.5),
                         ),
                       ],
                     ),
@@ -376,12 +440,17 @@ class _ProductoDetalleState extends State<ProductoDetalle> {
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            const Text("Opiniones", style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18)),
+                            const Text("Opiniones",
+                                style: TextStyle(
+                                    fontWeight: FontWeight.bold, fontSize: 18)),
                             TextButton.icon(
                               onPressed: _mostrarDialogoResena,
                               icon: const Icon(Icons.edit_outlined, size: 18),
-                              label: const Text("Opinar", style: TextStyle(fontWeight: FontWeight.bold)),
-                              style: TextButton.styleFrom(foregroundColor: const Color(0xFFFF6B00)),
+                              label: const Text("Opinar",
+                                  style:
+                                      TextStyle(fontWeight: FontWeight.bold)),
+                              style: TextButton.styleFrom(
+                                  foregroundColor: const Color(0xFFFF6B00)),
                             ),
                           ],
                         ),
@@ -389,9 +458,13 @@ class _ProductoDetalleState extends State<ProductoDetalle> {
                         FutureBuilder<List>(
                           future: _resenasFuture,
                           builder: (context, snapshot) {
-                            if (snapshot.connectionState == ConnectionState.waiting) return const Center(child: CircularProgressIndicator());
+                            if (snapshot.connectionState ==
+                                ConnectionState.waiting)
+                              return const Center(
+                                  child: CircularProgressIndicator());
                             if (!snapshot.hasData || snapshot.data!.isEmpty) {
-                              return const Text("No hay opiniones aún.", style: TextStyle(color: Colors.black54));
+                              return const Text("No hay opiniones aún.",
+                                  style: TextStyle(color: Colors.black54));
                             }
                             return ListView.builder(
                               shrinkWrap: true,
@@ -402,21 +475,35 @@ class _ProductoDetalleState extends State<ProductoDetalle> {
                                 return Padding(
                                   padding: const EdgeInsets.only(bottom: 16),
                                   child: Row(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
                                     children: [
                                       CircleAvatar(
                                         radius: 16,
                                         backgroundColor: Colors.white,
-                                        child: Text((resena['nombre'] ?? '?')[0].toUpperCase(), style: const TextStyle(color: Colors.black, fontSize: 12, fontWeight: FontWeight.bold)),
+                                        child: Text(
+                                            (resena['nombre'] ?? '?')[0]
+                                                .toUpperCase(),
+                                            style: const TextStyle(
+                                                color: Colors.black,
+                                                fontSize: 12,
+                                                fontWeight: FontWeight.bold)),
                                       ),
                                       const SizedBox(width: 12),
                                       Expanded(
                                         child: Column(
-                                          crossAxisAlignment: CrossAxisAlignment.start,
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.start,
                                           children: [
-                                            Text(resena['nombre'] ?? '', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
+                                            Text(resena['nombre'] ?? '',
+                                                style: const TextStyle(
+                                                    fontWeight: FontWeight.bold,
+                                                    fontSize: 14)),
                                             const SizedBox(height: 2),
-                                            Text(resena['comentario'] ?? '', style: const TextStyle(fontSize: 14, color: Colors.black87)),
+                                            Text(resena['comentario'] ?? '',
+                                                style: const TextStyle(
+                                                    fontSize: 14,
+                                                    color: Colors.black87)),
                                           ],
                                         ),
                                       ),
@@ -434,7 +521,7 @@ class _ProductoDetalleState extends State<ProductoDetalle> {
               ),
             ),
           ),
-          
+
           // Barra inferior fija (Sticky Bottom Nav)
           Positioned(
             left: 0,
@@ -444,10 +531,12 @@ class _ProductoDetalleState extends State<ProductoDetalle> {
               child: BackdropFilter(
                 filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
                 child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
                   decoration: BoxDecoration(
                     color: Colors.white.withOpacity(0.6),
-                    border: Border(top: BorderSide(color: Colors.white.withOpacity(0.4))),
+                    border: Border(
+                        top: BorderSide(color: Colors.white.withOpacity(0.4))),
                   ),
                   child: Row(
                     children: [
@@ -456,15 +545,20 @@ class _ProductoDetalleState extends State<ProductoDetalle> {
                         child: ElevatedButton.icon(
                           onPressed: () {
                             carrito.add(widget.producto);
-                            ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text("Agregado al carrito")));
+                            ScaffoldMessenger.of(context).showSnackBar(
+                                const SnackBar(
+                                    content: Text("Agregado al carrito")));
                           },
                           icon: const Icon(Icons.shopping_cart_outlined),
-                          label: const Text("Agregar al carrito", style: TextStyle(fontWeight: FontWeight.bold)),
+                          label: const Text("Agregar al carrito",
+                              style: TextStyle(fontWeight: FontWeight.bold)),
                           style: ElevatedButton.styleFrom(
-                            backgroundColor: const Color(0xFFFF6B00), // flower-orange
+                            backgroundColor:
+                                const Color(0xFFFF6B00), // flower-orange
                             foregroundColor: Colors.white,
                             padding: const EdgeInsets.symmetric(vertical: 16),
-                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                            shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(16)),
                             elevation: 5,
                           ),
                         ),
@@ -478,10 +572,12 @@ class _ProductoDetalleState extends State<ProductoDetalle> {
                             backgroundColor: Colors.white,
                             foregroundColor: Colors.black,
                             padding: const EdgeInsets.symmetric(vertical: 16),
-                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                            shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(16)),
                             elevation: 5,
                           ),
-                          child: const Text("Comprar ahora", style: TextStyle(fontWeight: FontWeight.bold)),
+                          child: const Text("Comprar ahora",
+                              style: TextStyle(fontWeight: FontWeight.bold)),
                         ),
                       ),
                     ],

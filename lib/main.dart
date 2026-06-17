@@ -7,18 +7,18 @@ import 'constants.dart';
 import 'login_page.dart';
 
 // ─── Color Palette (matches HTML theme) ──────────────────────────────────────
-const kPrimary           = Color(0xFF0058BE);
-const kPrimaryContainer  = Color(0xFF2170E4);
-const kOnPrimary         = Colors.white;
-const kSurface           = Color(0xFFF8F9FF);
-const kOnSurface         = Color(0xFF121C2A);
-const kOnSurfaceVariant  = Color(0xFF424754);
-const kSurfaceLowest     = Colors.white;
-const kOutlineVariant    = Color(0xFFC2C6D6);
+const kPrimary = Color(0xFF0058BE);
+const kPrimaryContainer = Color(0xFF2170E4);
+const kOnPrimary = Colors.white;
+const kSurface = Color(0xFFF8F9FF);
+const kOnSurface = Color(0xFF121C2A);
+const kOnSurfaceVariant = Color(0xFF424754);
+const kSurfaceLowest = Colors.white;
+const kOutlineVariant = Color(0xFFC2C6D6);
 const kSurfaceContainerHigh = Color(0xFFDEE9FC);
-const kPriceRed          = Color(0xFFDC2626);
-const kSearchBg          = Color(0xFF334155);
-const kSearchBtn         = Color(0xFF94A3B8);
+const kPriceRed = Color(0xFFDC2626);
+const kSearchBg = Color(0xFF334155);
+const kSearchBtn = Color(0xFF94A3B8);
 
 // ─── Main ────────────────────────────────────────────────────────────────────
 void main() {
@@ -36,7 +36,8 @@ class MyApp extends StatelessWidget {
       title: 'Mis Compras',
       theme: ThemeData(
         useMaterial3: true,
-        colorScheme: ColorScheme.fromSeed(seedColor: kPrimary, primary: kPrimary),
+        colorScheme:
+            ColorScheme.fromSeed(seedColor: kPrimary, primary: kPrimary),
         fontFamily: 'Inter',
       ),
       home: const RootScreen(),
@@ -58,11 +59,16 @@ class _RootScreenState extends State<RootScreen> {
 
   Widget _buildBody() {
     switch (_selectedIndex) {
-      case 0:  return const HomeScreen();
-      case 1:  return const _PlaceholderScreen(label: 'Explore');
-      case 2:  return const CarritoPage();
-      case 3:  return const LoginPage();
-      default: return const HomeScreen();
+      case 0:
+        return const HomeScreen();
+      case 1:
+        return const _PlaceholderScreen(label: 'Explore');
+      case 2:
+        return const CarritoPage();
+      case 3:
+        return const LoginPage();
+      default:
+        return const HomeScreen();
     }
   }
 
@@ -71,7 +77,8 @@ class _RootScreenState extends State<RootScreen> {
     return Scaffold(
       backgroundColor: kSurface,
       body: _buildBody(),
-      bottomNavigationBar: _BottomNav(selected: _selectedIndex, onTap: _onTabTap),
+      bottomNavigationBar:
+          _BottomNav(selected: _selectedIndex, onTap: _onTabTap),
     );
   }
 }
@@ -83,10 +90,19 @@ class _BottomNav extends StatelessWidget {
   const _BottomNav({required this.selected, required this.onTap});
 
   static const _items = [
-    _NavTab(icon: Icons.home_rounded,            filledIcon: Icons.home,             label: 'Home'),
-    _NavTab(icon: Icons.explore_outlined,        filledIcon: Icons.explore,          label: 'Explore'),
-    _NavTab(icon: Icons.shopping_cart_outlined,  filledIcon: Icons.shopping_cart,    label: 'Cart'),
-    _NavTab(icon: Icons.person_outline_rounded,  filledIcon: Icons.person,           label: 'Profile'),
+    _NavTab(icon: Icons.home_rounded, filledIcon: Icons.home, label: 'Home'),
+    _NavTab(
+        icon: Icons.explore_outlined,
+        filledIcon: Icons.explore,
+        label: 'Explore'),
+    _NavTab(
+        icon: Icons.shopping_cart_outlined,
+        filledIcon: Icons.shopping_cart,
+        label: 'Cart'),
+    _NavTab(
+        icon: Icons.person_outline_rounded,
+        filledIcon: Icons.person,
+        label: 'Profile'),
   ];
 
   @override
@@ -96,7 +112,12 @@ class _BottomNav extends StatelessWidget {
       decoration: BoxDecoration(
         color: kSurfaceLowest,
         border: Border(top: BorderSide(color: kOutlineVariant)),
-        boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.06), blurRadius: 16, offset: const Offset(0, -2))],
+        boxShadow: [
+          BoxShadow(
+              color: Colors.black.withOpacity(0.06),
+              blurRadius: 16,
+              offset: const Offset(0, -2))
+        ],
       ),
       child: SafeArea(
         top: false,
@@ -110,9 +131,12 @@ class _BottomNav extends StatelessWidget {
               behavior: HitTestBehavior.opaque,
               child: AnimatedContainer(
                 duration: const Duration(milliseconds: 200),
-                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 6),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 20, vertical: 6),
                 decoration: BoxDecoration(
-                  color: isActive ? kPrimaryContainer.withOpacity(0.18) : Colors.transparent,
+                  color: isActive
+                      ? kPrimaryContainer.withOpacity(0.18)
+                      : Colors.transparent,
                   borderRadius: BorderRadius.circular(9999),
                 ),
                 child: Column(
@@ -147,7 +171,8 @@ class _NavTab {
   final IconData icon;
   final IconData filledIcon;
   final String label;
-  const _NavTab({required this.icon, required this.filledIcon, required this.label});
+  const _NavTab(
+      {required this.icon, required this.filledIcon, required this.label});
 }
 
 // ─── Placeholder ──────────────────────────────────────────────────────────────
@@ -156,7 +181,9 @@ class _PlaceholderScreen extends StatelessWidget {
   const _PlaceholderScreen({required this.label});
   @override
   Widget build(BuildContext context) => Scaffold(
-    body: Center(child: Text(label, style: const TextStyle(fontSize: 28, color: kOnSurfaceVariant))));
+      body: Center(
+          child: Text(label,
+              style: const TextStyle(fontSize: 28, color: kOnSurfaceVariant))));
 }
 
 // ─── Search Delegate ──────────────────────────────────────────────────────────
@@ -169,8 +196,9 @@ class ProductoSearchDelegate extends SearchDelegate {
       [IconButton(icon: const Icon(Icons.clear), onPressed: () => query = '')];
 
   @override
-  Widget? buildLeading(BuildContext context) =>
-      IconButton(icon: const Icon(Icons.arrow_back), onPressed: () => close(context, null));
+  Widget? buildLeading(BuildContext context) => IconButton(
+      icon: const Icon(Icons.arrow_back),
+      onPressed: () => close(context, null));
 
   @override
   Widget buildResults(BuildContext context) => _buildList();
@@ -179,7 +207,8 @@ class ProductoSearchDelegate extends SearchDelegate {
 
   Widget _buildList() {
     final filtered = productos
-        .where((p) => (p['nombre']?.toString().toLowerCase() ?? '').contains(query.toLowerCase()))
+        .where((p) => (p['nombre']?.toString().toLowerCase() ?? '')
+            .contains(query.toLowerCase()))
         .toList();
     return ListView.builder(
       itemCount: filtered.length,
@@ -187,13 +216,18 @@ class ProductoSearchDelegate extends SearchDelegate {
         final p = filtered[index];
         return ListTile(
           leading: Image.network("$baseUrl/imagenes/${p['imagen'] ?? ''}",
-              width: 40, height: 40, fit: BoxFit.cover,
+              width: 40,
+              height: 40,
+              fit: BoxFit.cover,
               errorBuilder: (_, __, ___) => const Icon(Icons.image)),
           title: Text(p['nombre'] ?? ''),
           subtitle: Text("\$${p['precio'] ?? ''}"),
           onTap: () {
             close(context, null);
-            Navigator.push(context, MaterialPageRoute(builder: (_) => ProductoDetalle(producto: p)));
+            Navigator.push(
+                context,
+                MaterialPageRoute(
+                    builder: (_) => ProductoDetalle(producto: p)));
           },
         );
       },
@@ -221,20 +255,35 @@ class _HomeScreenState extends State<HomeScreen> {
 
   // Carrusel data
   final List<Map<String, String>> _slides = [
-    {'img': 'assets/carrusel/banner1.jpg', 'titulo': 'No cesitas un local para vender', 'sub': 'Inicia a vender desde casa'},
-    {'img': 'assets/carrusel/banner2.jpg', 'titulo': 'Los mejores precios del mercado', 'sub': 'Tecnología al alcance de todos'},
-    {'img': 'assets/carrusel/banner3.jpg', 'titulo': 'Envíos rápidos a todo el país',    'sub': 'Recibe en casa en 24 horas'},
+    {
+      'img': 'assets/carrusel/banner1.jpg',
+      'titulo': 'No cesitas un local para vender',
+      'sub': 'Inicia a vender desde casa'
+    },
+    {
+      'img': 'assets/carrusel/banner2.jpg',
+      'titulo': 'Los mejores precios del mercado',
+      'sub': 'Tecnología al alcance de todos'
+    },
+    {
+      'img': 'assets/carrusel/banner3.jpg',
+      'titulo': 'Envíos rápidos a todo el país',
+      'sub': 'Recibe en casa en 24 horas'
+    },
   ];
 
   // Categorías
   final List<Map<String, dynamic>> _cats = [
-    {'label': 'Smartphones',             'icon': Icons.smartphone_rounded},
-    {'label': 'Laptops',                 'icon': Icons.laptop_mac_rounded},
-    {'label': 'Frutas y Verduras',       'icon': Icons.eco_rounded},
-    {'label': 'Hogar y decoracion',      'icon': Icons.home_work_outlined},
-    {'label': 'Carnes y Mariscos',       'icon': Icons.set_meal_rounded},
-    {'label': 'Ropa y moda',             'icon': Icons.checkroom_rounded},
-    {'label': 'Belleza y Cuidado Personal', 'icon': Icons.face_retouching_natural_rounded},
+    {'label': 'Smartphones', 'icon': Icons.smartphone_rounded},
+    {'label': 'Laptops', 'icon': Icons.laptop_mac_rounded},
+    {'label': 'Frutas y Verduras', 'icon': Icons.eco_rounded},
+    {'label': 'Hogar y decoracion', 'icon': Icons.home_work_outlined},
+    {'label': 'Carnes y Mariscos', 'icon': Icons.set_meal_rounded},
+    {'label': 'Ropa y moda', 'icon': Icons.checkroom_rounded},
+    {
+      'label': 'Belleza y Cuidado Personal',
+      'icon': Icons.face_retouching_natural_rounded
+    },
   ];
 
   @override
@@ -278,120 +327,116 @@ class _HomeScreenState extends State<HomeScreen> {
 
   // ── barra de encabezado ──────────────────────────────────────────────────────────────────
   Widget _buildHeader(BuildContext context) {
-  return AppBar(
-    backgroundColor: kPrimary,
-    elevation: 4,
-    automaticallyImplyLeading: false,
-    flexibleSpace: SafeArea(
-      child: Column(
-        children: [
-          const SizedBox(height: 10),
+    return AppBar(
+      backgroundColor: kPrimary,
+      elevation: 4,
+      automaticallyImplyLeading: false,
+      flexibleSpace: SafeArea(
+        child: Column(
+          children: [
+            const SizedBox(height: 10),
 
-          // Logo centrado
-          Center(
-  child: ClipRect(
-    child: SizedBox(
-      height: 50,
-      width: 200,
-      child: FittedBox(
-        fit: BoxFit.cover,
-        child: Image.asset(
-          'assets/icon/logo.png',
-        ),
-      ),
-    ),
-  ),
-),
-          const SizedBox(height: 12),
-
-          // Barra de búsqueda
-          Padding(
-            padding: const EdgeInsets.fromLTRB(18, 0, 18, 10),
-            child: Container(
-              height: 36,
-              decoration: BoxDecoration(
-                color: kSearchBg,
-                borderRadius: BorderRadius.circular(10),
-              ),
-              child: Row(
-                children: [
-                  const SizedBox(width: 12),
-
-                  Icon(
-                    Icons.search,
-                    color: Colors.white.withOpacity(0.6),
-                    size: 18,
+            // Logo centrado
+            Center(
+              child: ClipRect(
+                child: SizedBox(
+                  height: 50,
+                  width: 200,
+                  child: FittedBox(
+                    fit: BoxFit.cover,
+                    child: Image.asset(
+                      'assets/icon/logo.png',
+                    ),
                   ),
+                ),
+              ),
+            ),
+            const SizedBox(height: 12),
 
-                  const SizedBox(width: 8),
-
-                  Expanded(
-                    child: TextField(
-                      controller: _searchController,
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 14,
+            // Barra de búsqueda
+            Padding(
+              padding: const EdgeInsets.fromLTRB(18, 0, 18, 10),
+              child: Container(
+                height: 36,
+                decoration: BoxDecoration(
+                  color: kSearchBg,
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: Row(
+                  children: [
+                    const SizedBox(width: 12),
+                    Icon(
+                      Icons.search,
+                      color: Colors.white.withOpacity(0.6),
+                      size: 18,
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: TextField(
+                        controller: _searchController,
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 14,
+                        ),
+                        onSubmitted: (val) => showSearch(
+                          context: context,
+                          delegate: ProductoSearchDelegate(
+                            _productosCache,
+                          ),
+                          query: val,
+                        ),
+                        decoration: InputDecoration(
+                          hintText: 'Buscar productos...',
+                          hintStyle: TextStyle(
+                            color: Colors.white.withOpacity(0.5),
+                            fontSize: 14,
+                          ),
+                          border: InputBorder.none,
+                          isDense: true,
+                          contentPadding: EdgeInsets.zero,
+                        ),
                       ),
-                      onSubmitted: (val) => showSearch(
+                    ),
+                    GestureDetector(
+                      onTap: () => showSearch(
                         context: context,
                         delegate: ProductoSearchDelegate(
                           _productosCache,
                         ),
-                        query: val,
+                        query: _searchController.text,
                       ),
-                      decoration: InputDecoration(
-                        hintText: 'Buscar productos...',
-                        hintStyle: TextStyle(
-                          color: Colors.white.withOpacity(0.5),
-                          fontSize: 14,
+                      child: Container(
+                        height: 46,
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 16,
                         ),
-                        border: InputBorder.none,
-                        isDense: true,
-                        contentPadding: EdgeInsets.zero,
-                      ),
-                    ),
-                  ),
-
-                  GestureDetector(
-                    onTap: () => showSearch(
-                      context: context,
-                      delegate: ProductoSearchDelegate(
-                        _productosCache,
-                      ),
-                      query: _searchController.text,
-                    ),
-                    child: Container(
-                      height: 46,
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 16,
-                      ),
-                      decoration: const BoxDecoration(
-                        color: kSearchBtn,
-                        borderRadius: BorderRadius.only(
-                          topRight: Radius.circular(10),
-                          bottomRight: Radius.circular(10),
+                        decoration: const BoxDecoration(
+                          color: kSearchBtn,
+                          borderRadius: BorderRadius.only(
+                            topRight: Radius.circular(10),
+                            bottomRight: Radius.circular(10),
+                          ),
                         ),
-                      ),
-                      alignment: Alignment.center,
-                      child: const Text(
-                        'Buscar',
-                        style: TextStyle(
-                          color: Colors.white,
-                          fontSize: 14,
-                          fontWeight: FontWeight.w600,
+                        alignment: Alignment.center,
+                        child: const Text(
+                          'Buscar',
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontSize: 14,
+                            fontWeight: FontWeight.w600,
+                          ),
                         ),
                       ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
-    ),
-  );
-}
+    );
+  }
 
   // ── carrusel ─────────────────────────────────────────────────────────────
   Widget _buildHeroSlider() {
@@ -416,7 +461,8 @@ class _HomeScreenState extends State<HomeScreen> {
                     errorBuilder: (_, __, ___) => Image.network(
                       'https://images.unsplash.com/photo-1441986300917-64674bd600d8?q=80&w=2070&auto=format&fit=crop',
                       fit: BoxFit.cover,
-                      errorBuilder: (_, __, ___) => Container(color: const Color(0xFF1E3A5F)),
+                      errorBuilder: (_, __, ___) =>
+                          Container(color: const Color(0xFF1E3A5F)),
                     ),
                   ),
                   // Dark overlay
@@ -433,7 +479,8 @@ class _HomeScreenState extends State<HomeScreen> {
                         decoration: BoxDecoration(
                           color: Colors.black.withOpacity(0.60),
                           borderRadius: BorderRadius.circular(12),
-                          border: Border.all(color: Colors.white.withOpacity(0.10)),
+                          border:
+                              Border.all(color: Colors.white.withOpacity(0.10)),
                         ),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
@@ -452,21 +499,26 @@ class _HomeScreenState extends State<HomeScreen> {
                             const SizedBox(height: 4),
                             Text(
                               slide['sub']!,
-                              style: TextStyle(color: Colors.white.withOpacity(0.90), fontSize: 13),
+                              style: TextStyle(
+                                  color: Colors.white.withOpacity(0.90),
+                                  fontSize: 13),
                             ),
                             const SizedBox(height: 10),
                             // Dots
                             Row(
-                              children: List.generate(_slides.length, (d) => Container(
-                                margin: const EdgeInsets.only(right: 6),
-                                width: 8, height: 8,
-                                decoration: BoxDecoration(
-                                  shape: BoxShape.circle,
-                                  color: _currentPage == d
-                                      ? kPrimaryContainer
-                                      : Colors.white.withOpacity(0.4),
-                                ),
-                              )),
+                              children: List.generate(
+                                  _slides.length,
+                                  (d) => Container(
+                                        margin: const EdgeInsets.only(right: 6),
+                                        width: 8,
+                                        height: 8,
+                                        decoration: BoxDecoration(
+                                          shape: BoxShape.circle,
+                                          color: _currentPage == d
+                                              ? kPrimaryContainer
+                                              : Colors.white.withOpacity(0.4),
+                                        ),
+                                      )),
                             ),
                           ],
                         ),
@@ -480,24 +532,28 @@ class _HomeScreenState extends State<HomeScreen> {
           // Left arrow
           Positioned(
             left: 8,
-            top: 0, bottom: 0,
+            top: 0,
+            bottom: 0,
             child: Center(
               child: _SliderArrow(
                 icon: Icons.chevron_left,
                 onTap: () => _pageController.previousPage(
-                    duration: const Duration(milliseconds: 300), curve: Curves.ease),
+                    duration: const Duration(milliseconds: 300),
+                    curve: Curves.ease),
               ),
             ),
           ),
           // Right arrow
           Positioned(
             right: 8,
-            top: 0, bottom: 0,
+            top: 0,
+            bottom: 0,
             child: Center(
               child: _SliderArrow(
                 icon: Icons.chevron_right,
                 onTap: () => _pageController.nextPage(
-                    duration: const Duration(milliseconds: 300), curve: Curves.ease),
+                    duration: const Duration(milliseconds: 300),
+                    curve: Curves.ease),
               ),
             ),
           ),
@@ -507,76 +563,71 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   // ── bienvenidos y Categories ─────────────────────────────────────────────────────
-Widget _buildWelcomeAndCategories() {
-  return Container(
-    decoration: BoxDecoration(
-      gradient: LinearGradient(
-        begin: Alignment.topCenter,
-        end: Alignment.bottomCenter,
-        colors: [
-          kPrimary.withOpacity(0.10),
-          Colors.transparent,
+  Widget _buildWelcomeAndCategories() {
+    return Container(
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [
+            kPrimary.withOpacity(0.10),
+            Colors.transparent,
+          ],
+        ),
+      ),
+      padding: const EdgeInsets.symmetric(vertical: 24),
+      child: Column(
+        children: [
+          const Text(
+            'Bienvenido a Mis Compras',
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              fontFamily: 'Epilogue',
+              fontSize: 24,
+              fontWeight: FontWeight.w700,
+              color: kPrimary,
+            ),
+          ),
+          const SizedBox(height: 6),
+          const Text(
+            'Los mejores productos de la región',
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              fontSize: 13,
+              color: kOnSurfaceVariant,
+            ),
+          ),
+          const SizedBox(height: 20),
+          SizedBox(
+            height: 130,
+            child: ListView.separated(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              scrollDirection: Axis.horizontal,
+              itemCount: _cats.length,
+              separatorBuilder: (_, __) => const SizedBox(width: 12),
+              itemBuilder: (context, index) {
+                final cat = _cats[index];
+
+                return _CategoryBubble(
+                  label: cat['label'],
+                  icon: cat['icon'],
+                  isSelected: _categoriaSeleccionada == cat['label'],
+                  onTap: () {
+                    setState(() {
+                      _categoriaSeleccionada =
+                          _categoriaSeleccionada == cat['label']
+                              ? null
+                              : cat['label'];
+                    });
+                  },
+                );
+              },
+            ),
+          ),
         ],
       ),
-    ),
-    padding: const EdgeInsets.symmetric(vertical: 24),
-    child: Column(
-      children: [
-        const Text(
-          'Bienvenido a Mis Compras',
-          textAlign: TextAlign.center,
-          style: TextStyle(
-            fontFamily: 'Epilogue',
-            fontSize: 24,
-            fontWeight: FontWeight.w700,
-            color: kPrimary,
-          ),
-        ),
-
-        const SizedBox(height: 6),
-
-        const Text(
-          'Los mejores productos de la región',
-          textAlign: TextAlign.center,
-          style: TextStyle(
-            fontSize: 13,
-            color: kOnSurfaceVariant,
-          ),
-        ),
-
-        const SizedBox(height: 20),
-
-        SizedBox(
-          height: 130,
-          child: ListView.separated(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            scrollDirection: Axis.horizontal,
-            itemCount: _cats.length,
-            separatorBuilder: (_, __) => const SizedBox(width: 12),
-            itemBuilder: (context, index) {
-              final cat = _cats[index];
-
-              return _CategoryBubble(
-                label: cat['label'],
-                icon: cat['icon'],
-                isSelected:
-                    _categoriaSeleccionada == cat['label'],
-                onTap: () {
-                  setState(() {
-                    _categoriaSeleccionada =
-                        _categoriaSeleccionada == cat['label']
-                            ? null
-                            : cat['label'];
-                  });
-                },
-              );
-            },
-          ),
-        ),
-      ],
-    ),
-  );
-}
+    );
+  }
 
   // ── Featured Products ─────────────────────────────────────────────────────────
   Widget _buildFeaturedProducts() {
@@ -592,7 +643,9 @@ Widget _buildWelcomeAndCategories() {
         if (snapshot.hasError) {
           return Padding(
             padding: const EdgeInsets.all(24),
-            child: Center(child: Text('Error: ${snapshot.error}', style: const TextStyle(color: kOnSurfaceVariant))),
+            child: Center(
+                child: Text('Error: ${snapshot.error}',
+                    style: const TextStyle(color: kOnSurfaceVariant))),
           );
         }
 
@@ -602,7 +655,7 @@ Widget _buildWelcomeAndCategories() {
         if (_categoriaSeleccionada != null) {
           final q = _categoriaSeleccionada!.toLowerCase().split(' ').first;
           filtered = _productosCache.where((p) {
-            final nombre    = (p['nombre']    ?? '').toString().toLowerCase();
+            final nombre = (p['nombre'] ?? '').toString().toLowerCase();
             final categoria = (p['categoria'] ?? '').toString().toLowerCase();
             return nombre.contains(q) || categoria.contains(q);
           }).toList();
@@ -611,7 +664,9 @@ Widget _buildWelcomeAndCategories() {
         if (filtered.isEmpty) {
           return const Padding(
             padding: EdgeInsets.all(32),
-            child: Center(child: Text('No hay productos en esta categoría.', style: TextStyle(color: kOnSurfaceVariant))),
+            child: Center(
+                child: Text('No hay productos en esta categoría.',
+                    style: TextStyle(color: kOnSurfaceVariant))),
           );
         }
 
@@ -633,7 +688,8 @@ Widget _buildWelcomeAndCategories() {
                       color: kOnSurface,
                     ),
                   ),
-                  const Icon(Icons.trending_up_rounded, color: kPrimary, size: 26),
+                  const Icon(Icons.trending_up_rounded,
+                      color: kPrimary, size: 26),
                 ],
               ),
               const SizedBox(height: 16),
@@ -687,70 +743,70 @@ class _CategoryBubble extends StatelessWidget {
         width: 95,
         child: Column(
           children: [
-            //animasion de las categorias 
-           AnimatedContainer(
-  duration: const Duration(milliseconds: 250),
-  width: 64,
-  height: 64,
-  decoration: BoxDecoration(
-    shape: BoxShape.circle,
-    gradient: isSelected
-        ? const LinearGradient(
-            colors: [
-              Color(0xFF3B82F6),
-              Color(0xFF0058BE),
-            ],
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-          )
-        : const LinearGradient(
-            colors: [
-              Colors.white,
-              Color(0xFFF1F5F9),
-            ],
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-          ),
-    boxShadow: [
-      BoxShadow(
-        color: isSelected
-            ? const Color(0xFF3B82F6).withOpacity(0.35)
-            : Colors.black.withOpacity(0.08),
-        blurRadius: 12,
-        offset: const Offset(0, 4),
-      ),
-    ],
-    border: Border.all(
-      color: isSelected
-          ? Colors.transparent
-          : const Color(0xFFE2E8F0),
-      width: 1,
-    ),
-  ),
-  child: Icon(
-    icon,
-    size: 30,
-    color: isSelected ? Colors.white : kPrimary,
-  ),
-),
+            //animasion de las categorias
+            AnimatedContainer(
+              duration: const Duration(milliseconds: 250),
+              width: 64,
+              height: 64,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                gradient: isSelected
+                    ? const LinearGradient(
+                        colors: [
+                          Color(0xFF3B82F6),
+                          Color(0xFF0058BE),
+                        ],
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                      )
+                    : const LinearGradient(
+                        colors: [
+                          Colors.white,
+                          Color(0xFFF1F5F9),
+                        ],
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                      ),
+                boxShadow: [
+                  BoxShadow(
+                    color: isSelected
+                        ? const Color(0xFF3B82F6).withOpacity(0.35)
+                        : Colors.black.withOpacity(0.08),
+                    blurRadius: 12,
+                    offset: const Offset(0, 4),
+                  ),
+                ],
+                border: Border.all(
+                  color:
+                      isSelected ? Colors.transparent : const Color(0xFFE2E8F0),
+                  width: 1,
+                ),
+              ),
+              child: Icon(
+                icon,
+                size: 30,
+                color: isSelected ? Colors.white : kPrimary,
+              ),
+            ),
             const SizedBox(height: 8),
             Text(
-  label,
-  textAlign: TextAlign.center,
-  maxLines: 3,
-  overflow: TextOverflow.ellipsis,
-  style: TextStyle(
-    fontSize: 10,
-    fontWeight: FontWeight.w700,
-    color: isSelected ? kPrimary : kOnSurface,
-  ),
-),
+              label,
+              textAlign: TextAlign.center,
+              maxLines: 3,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontSize: 10,
+                fontWeight: FontWeight.w700,
+                color: isSelected ? kPrimary : kOnSurface,
+              ),
+            ),
           ],
         ),
       ),
     );
   }
 }
+
 // ─── Large Product Card ───────────────────────────────────────────────────────
 class _LargeProductCard extends StatelessWidget {
   final Map producto;
@@ -760,20 +816,27 @@ class _LargeProductCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final p = producto;
     return GestureDetector(
-      onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => ProductoDetalle(producto: p))),
+      onTap: () => Navigator.push(context,
+          MaterialPageRoute(builder: (_) => ProductoDetalle(producto: p))),
       child: Container(
         decoration: BoxDecoration(
           color: kSurfaceLowest,
           borderRadius: BorderRadius.circular(12),
           border: Border.all(color: kOutlineVariant),
-          boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.04), blurRadius: 6, offset: const Offset(0, 2))],
+          boxShadow: [
+            BoxShadow(
+                color: Colors.black.withOpacity(0.04),
+                blurRadius: 6,
+                offset: const Offset(0, 2))
+          ],
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
             // Image
             ClipRRect(
-              borderRadius: const BorderRadius.vertical(top: Radius.circular(12)),
+              borderRadius:
+                  const BorderRadius.vertical(top: Radius.circular(12)),
               child: SizedBox(
                 height: 280,
                 width: double.infinity,
@@ -782,7 +845,9 @@ class _LargeProductCard extends StatelessWidget {
                   child: Image.network(
                     "$baseUrl/imagenes/${p['imagen']}",
                     fit: BoxFit.contain,
-                    errorBuilder: (_, __, ___) => const Center(child: Icon(Icons.image, size: 80, color: kOutlineVariant)),
+                    errorBuilder: (_, __, ___) => const Center(
+                        child: Icon(Icons.image,
+                            size: 80, color: kOutlineVariant)),
                   ),
                 ),
               ),
@@ -817,14 +882,20 @@ class _LargeProductCard extends StatelessWidget {
                     width: double.infinity,
                     child: ElevatedButton(
                       onPressed: () => Navigator.push(
-                          context, MaterialPageRoute(builder: (_) => ProductoDetalle(producto: p))),
+                          context,
+                          MaterialPageRoute(
+                              builder: (_) => ProductoDetalle(producto: p))),
                       style: ElevatedButton.styleFrom(
                         backgroundColor: const Color(0xFF3B82F6),
                         foregroundColor: Colors.white,
                         padding: const EdgeInsets.symmetric(vertical: 16),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                        shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(8)),
                         elevation: 0,
-                        textStyle: const TextStyle(fontFamily: 'Epilogue', fontSize: 16, fontWeight: FontWeight.w700),
+                        textStyle: const TextStyle(
+                            fontFamily: 'Epilogue',
+                            fontSize: 16,
+                            fontWeight: FontWeight.w700),
                       ),
                       child: const Text('Ver más'),
                     ),
@@ -858,7 +929,8 @@ class _SmallProductCardState extends State<_SmallProductCard> {
       onTapDown: (_) => setState(() => _pressed = true),
       onTapUp: (_) {
         setState(() => _pressed = false);
-        Navigator.push(context, MaterialPageRoute(builder: (_) => ProductoDetalle(producto: p)));
+        Navigator.push(context,
+            MaterialPageRoute(builder: (_) => ProductoDetalle(producto: p)));
       },
       onTapCancel: () => setState(() => _pressed = false),
       child: AnimatedScale(
@@ -869,7 +941,12 @@ class _SmallProductCardState extends State<_SmallProductCard> {
             color: kSurfaceLowest,
             borderRadius: BorderRadius.circular(12),
             border: Border.all(color: kOutlineVariant),
-            boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.04), blurRadius: 4, offset: const Offset(0, 2))],
+            boxShadow: [
+              BoxShadow(
+                  color: Colors.black.withOpacity(0.04),
+                  blurRadius: 4,
+                  offset: const Offset(0, 2))
+            ],
           ),
           child: Padding(
             padding: const EdgeInsets.all(12),
@@ -882,7 +959,8 @@ class _SmallProductCardState extends State<_SmallProductCard> {
                     child: Image.network(
                       "$baseUrl/imagenes/${p['imagen']}",
                       fit: BoxFit.contain,
-                      errorBuilder: (_, __, ___) => const Icon(Icons.image, size: 48, color: kOutlineVariant),
+                      errorBuilder: (_, __, ___) => const Icon(Icons.image,
+                          size: 48, color: kOutlineVariant),
                     ),
                   ),
                 ),
@@ -890,7 +968,10 @@ class _SmallProductCardState extends State<_SmallProductCard> {
                 // Name
                 Text(
                   p['nombre'] ?? '',
-                  style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: kOnSurface),
+                  style: const TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
+                      color: kOnSurface),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
@@ -931,7 +1012,9 @@ class _SliderArrow extends StatelessWidget {
           decoration: BoxDecoration(
             color: Colors.white.withOpacity(0.80),
             shape: BoxShape.circle,
-            boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.10), blurRadius: 4)],
+            boxShadow: [
+              BoxShadow(color: Colors.black.withOpacity(0.10), blurRadius: 4)
+            ],
           ),
           child: Icon(icon, size: 22, color: kOnSurface),
         ),

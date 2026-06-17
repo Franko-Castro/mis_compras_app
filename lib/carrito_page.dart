@@ -10,7 +10,6 @@ class CarritoPage extends StatefulWidget {
 }
 
 class _CarritoPageState extends State<CarritoPage> {
-
   double calcularTotal() {
     double total = 0;
 
@@ -23,7 +22,6 @@ class _CarritoPageState extends State<CarritoPage> {
 
   @override
   Widget build(BuildContext context) {
-
     return Scaffold(
       appBar: AppBar(
         title: const Text("Mi Carrito"),
@@ -34,9 +32,11 @@ class _CarritoPageState extends State<CarritoPage> {
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Icon(Icons.shopping_cart_outlined, size: 80, color: Colors.grey[300]),
+                  Icon(Icons.shopping_cart_outlined,
+                      size: 80, color: Colors.grey[300]),
                   const SizedBox(height: 16),
-                  const Text("Tu carrito está vacío", style: TextStyle(fontSize: 18, color: Colors.grey)),
+                  const Text("Tu carrito está vacío",
+                      style: TextStyle(fontSize: 18, color: Colors.grey)),
                   const SizedBox(height: 24),
                   ElevatedButton(
                     onPressed: () => Navigator.pop(context),
@@ -64,7 +64,7 @@ class _CarritoPageState extends State<CarritoPage> {
                               width: 60,
                               height: 60,
                               fit: BoxFit.cover,
-                              errorBuilder: (context, error, stackTrace) => 
+                              errorBuilder: (context, error, stackTrace) =>
                                   const Icon(Icons.broken_image, size: 40),
                             ),
                           ),
@@ -74,10 +74,13 @@ class _CarritoPageState extends State<CarritoPage> {
                           ),
                           subtitle: Text(
                             "\$${item['precio']?.toString() ?? '0.00'}",
-                            style: const TextStyle(color: Colors.green, fontWeight: FontWeight.w600),
+                            style: const TextStyle(
+                                color: Colors.green,
+                                fontWeight: FontWeight.w600),
                           ),
                           trailing: IconButton(
-                            icon: const Icon(Icons.delete_outline, color: Colors.redAccent),
+                            icon: const Icon(Icons.delete_outline,
+                                color: Colors.redAccent),
                             onPressed: () {
                               setState(() {
                                 carrito.removeAt(index);
@@ -94,16 +97,22 @@ class _CarritoPageState extends State<CarritoPage> {
                   decoration: BoxDecoration(
                     color: Colors.white,
                     boxShadow: [
-                      BoxShadow(color: Colors.black.withOpacity(0.05), blurRadius: 10, offset: const Offset(0, -5))
+                      BoxShadow(
+                          color: Colors.black.withOpacity(0.05),
+                          blurRadius: 10,
+                          offset: const Offset(0, -5))
                     ],
-                    borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+                    borderRadius:
+                        const BorderRadius.vertical(top: Radius.circular(24)),
                   ),
                   child: Column(
                     children: [
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          const Text("Total estimado", style: TextStyle(fontSize: 16, color: Colors.grey)),
+                          const Text("Total estimado",
+                              style:
+                                  TextStyle(fontSize: 16, color: Colors.grey)),
                           Text(
                             "\$${calcularTotal().toStringAsFixed(2)}",
                             style: TextStyle(
@@ -124,15 +133,21 @@ class _CarritoPageState extends State<CarritoPage> {
                               context: context,
                               builder: (context) => AlertDialog(
                                 title: const Text("Confirmar Compra"),
-                                content: Text("¿Deseas finalizar tu compra por \$${calcularTotal().toStringAsFixed(2)}?"),
+                                content: Text(
+                                    "¿Deseas finalizar tu compra por \$${calcularTotal().toStringAsFixed(2)}?"),
                                 actions: [
-                                  TextButton(onPressed: () => Navigator.pop(context), child: const Text("Cancelar")),
+                                  TextButton(
+                                      onPressed: () => Navigator.pop(context),
+                                      child: const Text("Cancelar")),
                                   ElevatedButton(
                                     onPressed: () {
                                       Navigator.pop(context);
                                       carrito.clear();
-                                      ScaffoldMessenger.of(context).showSnackBar(
-                                        const SnackBar(content: Text("¡Compra realizada con éxito!")),
+                                      ScaffoldMessenger.of(context)
+                                          .showSnackBar(
+                                        const SnackBar(
+                                            content: Text(
+                                                "¡Compra realizada con éxito!")),
                                       );
                                       setState(() {});
                                     },
@@ -142,7 +157,8 @@ class _CarritoPageState extends State<CarritoPage> {
                               ),
                             );
                           },
-                          child: const Text("FINALIZAR COMPRA", style: TextStyle(fontWeight: FontWeight.bold)),
+                          child: const Text("FINALIZAR COMPRA",
+                              style: TextStyle(fontWeight: FontWeight.bold)),
                         ),
                       ),
                     ],
