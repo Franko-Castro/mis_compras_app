@@ -25,6 +25,7 @@ flutter:
   assets:
     - assets/icon/logo.png
     - assets/carrusel/
+    - assets/imagenes/cafe.jpg
 
 
 flutter_launcher_icons:

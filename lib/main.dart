@@ -328,7 +328,11 @@ class _HomeScreenState extends State<HomeScreen> {
   // ── barra de encabezado ──────────────────────────────────────────────────────────────────
   Widget _buildHeader(BuildContext context) {
     return AppBar(
-      backgroundColor: kPrimary,
+      //degradado azul para el header
+      backgroundColor: const Color.fromARGB(255, 0, 89, 190),
+      
+
+      
       elevation: 4,
       automaticallyImplyLeading: false,
       flexibleSpace: SafeArea(
@@ -359,7 +363,14 @@ class _HomeScreenState extends State<HomeScreen> {
               child: Container(
                 height: 36,
                 decoration: BoxDecoration(
-                  color: kSearchBg,
+                  gradient: const LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: [
+                      Color(0xFF334155),
+                      Color(0xFF4B5563),
+                    ],
+                  ),
                   borderRadius: BorderRadius.circular(10),
                 ),
                 child: Row(
