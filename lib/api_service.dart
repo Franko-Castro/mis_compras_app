@@ -157,3 +157,37 @@ Future<List> obtenerMisProductos(int id) async {
     return [];
   }
 }
+//funcion para registrar un nuevo usuario
+
+Future<Map<String, dynamic>> registrarUsuario(
+  String nombre,
+  String email,
+  String contrasena,
+) async {
+  final url = Uri.parse("$baseUrl/php/api/registro.php");
+
+  try {
+    final response = await http.post(
+      url,
+      body: {
+        'nombre': nombre,
+        'email': email,
+        'contrasena': contrasena,
+      },
+    ).timeout(const Duration(seconds: 10));
+
+    if (response.statusCode == 200) {
+      return jsonDecode(response.body);
+    }
+
+    return {
+      "exito": false,
+      "mensaje": "Error del servidor (${response.statusCode})"
+    };
+  } catch (e) {
+    return {
+      "exito": false,
+      "mensaje": "Error de conexión: $e"
+    };
+  }
+}
