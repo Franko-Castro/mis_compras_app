@@ -24,15 +24,26 @@ class _PerfilPageState extends State<PerfilPage> {
     _productosFuture = obtenerMisProductos(widget.idUsuario);
   }
 
+  String _buildProductImageUrl(String? imageName) {
+    if (imageName == null || imageName.trim().isEmpty) {
+      return '';
+    }
+    final timestamp = DateTime.now().millisecondsSinceEpoch;
+    return "$baseUrl/imagenes/${Uri.encodeComponent(imageName)}?v=$timestamp";
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF1F5F9),
+      backgroundColor: Colors.transparent,
+      extendBodyBehindAppBar: true,
       body: FutureBuilder(
         future: Future.wait([_usuarioFuture, _ventasFuture, _productosFuture]),
         builder: (context, AsyncSnapshot<List<dynamic>> snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) {
-            return const Center(child: CircularProgressIndicator());
+            return const Center(
+              child: CircularProgressIndicator(color: Color(0xFF1F3147)),
+            );
           }
           if (snapshot.hasError || snapshot.data == null) {
             return const Center(child: Text('Error al cargar datos'));
@@ -54,6 +65,26 @@ class _PerfilPageState extends State<PerfilPage> {
 
           return Stack(
             children: [
+              // FONDO TROPICAL / VERDE
+              Positioned.fill(
+                child: Container(
+                  decoration: const BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                      colors: [
+                        Color(0xFFE8F5E9),
+                        Color(0xFFC8E6C9),
+                        Color(0xFFA5D6A7),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+              Positioned.fill(
+                child: Container(color: Colors.white.withOpacity(0.15)),
+              ),
+
               CustomScrollView(
                 slivers: [
                   SliverToBoxAdapter(
@@ -66,11 +97,11 @@ class _PerfilPageState extends State<PerfilPage> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               _buildSalesDashboard(ventas.length, totalIngresos),
-                              const SizedBox(height: 24),
+                              const SizedBox(height: 20),
                               _buildPersonalInfo(usuario),
-                              const SizedBox(height: 24),
+                              const SizedBox(height: 20),
                               _buildRecentOrders(ventas),
-                              const SizedBox(height: 24),
+                              const SizedBox(height: 20),
                               _buildMyProducts(productos),
                             ],
                           ),
@@ -101,78 +132,101 @@ class _PerfilPageState extends State<PerfilPage> {
         ? "$baseUrl/php/imagen.php?archivo=${Uri.encodeComponent(rawPerfil)}&tipo=perfil&v=$timestamp"
         : "https://images.unsplash.com/photo-1438761681033-6461ffad8d80?q=80&w=2070&auto=format&fit=crop";
 
-    // DEBUG: imprimir URLs exactas en consola
-    debugPrint("=== FOTOS DEBUG ===");
-    debugPrint("BD foto_portada: '$rawPortada'");
-    debugPrint("BD foto_perfil:  '$rawPerfil'");
-    debugPrint("URL portada: $fotoPortada");
-    debugPrint("URL perfil:  $fotoPerfil");
-    debugPrint("===================");
-
     return Stack(
       alignment: Alignment.topCenter,
       clipBehavior: Clip.none,
       children: [
-        // Cover Photo Background
         Container(
-          height: 180,
+          height: 200,
           width: double.infinity,
-          margin: const EdgeInsets.only(bottom: 100),
-          child: Stack(
-            fit: StackFit.expand,
+          margin: const EdgeInsets.only(bottom: 140),
+          decoration: const BoxDecoration(
+            borderRadius: BorderRadius.only(
+              bottomLeft: Radius.circular(32),
+              bottomRight: Radius.circular(32),
+            ),
+          ),
+          child: ClipRRect(
+            borderRadius: const BorderRadius.only(
+              bottomLeft: Radius.circular(32),
+              bottomRight: Radius.circular(32),
+            ),
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                Image.network(
+                  fotoPortada, 
+                  fit: BoxFit.cover,
+                  errorBuilder: (context, error, stackTrace) {
+                    return Image.network(
+                      "https://images.unsplash.com/photo-1490750967868-88aa4486c946?q=80&w=2070&auto=format&fit=crop",
+                      fit: BoxFit.cover,
+                    );
+                  },
+                ),
+                Container(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [
+                        Colors.black.withOpacity(0.3),
+                        Colors.transparent,
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+        
+        Positioned(
+          top: 50,
+          left: 10,
+          child: Container(
+            decoration: BoxDecoration(
+              color: Colors.white.withOpacity(0.2),
+              shape: BoxShape.circle,
+            ),
+            child: IconButton(
+              icon: const Icon(Icons.arrow_back, color: Colors.white),
+              onPressed: () => Navigator.pop(context),
+            ),
+          ),
+        ),
+        Positioned(
+          top: 50,
+          right: 10,
+          child: Row(
             children: [
-              Image.network(
-                fotoPortada, 
-                fit: BoxFit.cover,
-                errorBuilder: (context, error, stackTrace) {
-                  debugPrint("ERROR portada: $error");
-                  return Image.network(
-                    "https://images.unsplash.com/photo-1490750967868-88aa4486c946?q=80&w=2070&auto=format&fit=crop",
-                    fit: BoxFit.cover,
-                    errorBuilder: (_, __, ___) => Container(
-                      color: const Color(0xFF1F3147),
-                    ),
-                  );
-                },
-              ),
-              ClipRRect(
-                child: BackdropFilter(
-                  filter: ImageFilter.blur(sigmaX: 2, sigmaY: 2),
-                  child: Container(color: Colors.black.withOpacity(0.1)),
+              Container(
+                margin: const EdgeInsets.only(right: 8),
+                decoration: BoxDecoration(
+                  color: Colors.white.withOpacity(0.2),
+                  shape: BoxShape.circle,
                 ),
-              ),
-              // Back Button overlay
-              Positioned(
-                top: 40,
-                left: 10,
                 child: IconButton(
-                  icon: const Icon(Icons.arrow_back, color: Colors.white),
-                  onPressed: () => Navigator.pop(context),
+                  icon: const Icon(Icons.notifications_outlined, color: Colors.white),
+                  onPressed: () {},
                 ),
               ),
-              Positioned(
-                top: 40,
-                right: 10,
-                child: Row(
-                  children: [
-                    IconButton(
-                      icon: const Icon(Icons.notifications_outlined, color: Colors.white),
-                      onPressed: () {},
-                    ),
-                    IconButton(
-                      icon: const Icon(Icons.camera_alt_outlined, color: Colors.white),
-                      onPressed: () {},
-                    ),
-                  ],
+              Container(
+                decoration: BoxDecoration(
+                  color: Colors.white.withOpacity(0.2),
+                  shape: BoxShape.circle,
                 ),
-              )
+                child: IconButton(
+                  icon: const Icon(Icons.camera_alt_outlined, color: Colors.white),
+                  onPressed: () {},
+                ),
+              ),
             ],
           ),
         ),
         
-        // Profile Info overlayed
         Positioned(
-          top: 120, // 180 height - 60 (half of avatar) = 120
+          top: 120,
           left: 0,
           right: 0,
           child: Column(
@@ -183,9 +237,9 @@ class _PerfilPageState extends State<PerfilPage> {
                   border: Border.all(color: Colors.white, width: 4),
                   boxShadow: [
                     BoxShadow(
-                      color: Colors.black.withOpacity(0.1),
-                      blurRadius: 10,
-                      offset: const Offset(0, 5),
+                      color: Colors.black.withOpacity(0.15),
+                      blurRadius: 20,
+                      offset: const Offset(0, 8),
                     )
                   ],
                 ),
@@ -199,17 +253,11 @@ class _PerfilPageState extends State<PerfilPage> {
                       height: 112,
                       fit: BoxFit.cover,
                       errorBuilder: (context, error, stackTrace) {
-                        debugPrint("ERROR perfil: $error");
                         return Image.network(
                           "https://images.unsplash.com/photo-1438761681033-6461ffad8d80?q=80&w=400&auto=format&fit=crop",
                           width: 112,
                           height: 112,
                           fit: BoxFit.cover,
-                          errorBuilder: (_, __, ___) => const Icon(
-                            Icons.person,
-                            size: 60,
-                            color: Colors.grey,
-                          ),
                         );
                       },
                     ),
@@ -229,7 +277,7 @@ class _PerfilPageState extends State<PerfilPage> {
                       letterSpacing: -0.5,
                     ),
                   ),
-                  if (usuario['verificado'] == 1) ...[
+                  if (usuario['verificado'] == 1 || usuario['verificado'] == '1') ...[
                     const SizedBox(width: 8),
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
@@ -265,6 +313,7 @@ class _PerfilPageState extends State<PerfilPage> {
                   ]
                 ],
               ),
+              const SizedBox(height: 4),
               Text(
                 usuario['email'] ?? '',
                 style: const TextStyle(
@@ -280,179 +329,199 @@ class _PerfilPageState extends State<PerfilPage> {
     );
   }
 
-
   Widget _buildSalesDashboard(int pedidos, double ingresos) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+    return Row(
       children: [
-        Row(
-          children: [
-            Expanded(
-              child: _buildStatCard(
-                'Gestión de Pedidos',
-                pedidos.toString(),
-                Icons.assignment_outlined,
-                Colors.white.withOpacity(0.6),
-              ),
-            ),
-            const SizedBox(width: 16),
-            Expanded(
-              child: _buildStatCard(
-                'INGRESOS TOTALES',
-                '\$ ${ingresos.toStringAsFixed(2)}',
-                Icons.account_balance_wallet_outlined,
-                const Color(0xFF1F3147),
-                isDark: true,
-              ),
-            ),
-          ],
+        Expanded(
+          child: _buildStatCard(
+            'Gestión de Pedidos',
+            pedidos.toString(),
+            Icons.assignment_outlined,
+            Colors.white.withOpacity(0.9),
+          ),
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: _buildStatCard(
+            'INGRESOS TOTALES',
+            '\$ ${ingresos.toStringAsFixed(2)}',
+            Icons.account_balance_wallet_outlined,
+            const Color(0xFF1F3147),
+            isDark: true,
+          ),
         ),
       ],
     );
   }
 
   Widget _buildStatCard(String title, String value, IconData icon, Color bgColor, {bool isDark = false}) {
-    return Container(
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: bgColor,
-        borderRadius: BorderRadius.circular(24),
-        boxShadow: [
-          BoxShadow(
-            color: bgColor.withOpacity(0.2),
-            blurRadius: 15,
-            offset: const Offset(0, 8),
-          )
-        ],
-      ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  title,
-                  style: TextStyle(
-                    fontSize: 10,
-                    color: isDark ? Colors.white70 : const Color(0xFF64748B),
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: 0.5,
-                  ),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  value,
-                  style: TextStyle(
-                    fontSize: 20,
-                    fontWeight: FontWeight.w800,
-                    color: isDark ? Colors.white : const Color(0xFF0F172A),
-                  ),
-                ),
-              ],
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(24),
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 8, sigmaY: 8),
+        child: Container(
+          padding: const EdgeInsets.all(20),
+          decoration: BoxDecoration(
+            color: bgColor,
+            borderRadius: BorderRadius.circular(24),
+            border: Border.all(
+              color: isDark ? Colors.white.withOpacity(0.1) : Colors.white.withOpacity(0.6),
+              width: 1,
             ),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withOpacity(0.06),
+                blurRadius: 12,
+                offset: const Offset(0, 4),
+              )
+            ],
           ),
-          Container(
-            padding: const EdgeInsets.all(10),
-            decoration: BoxDecoration(
-              color: isDark ? Colors.white.withOpacity(0.15) : const Color(0xFFF1F5F9),
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: Icon(icon, color: isDark ? Colors.white : const Color(0xFF1F3147), size: 22),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildPersonalInfo(Map usuario) {
-    return Container(
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(30),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.05),
-            blurRadius: 20,
-            offset: const Offset(0, 4),
-          )
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Text(
-            'INFORMACIÓN PERSONAL',
-            style: TextStyle(
-              fontSize: 12,
-              fontWeight: FontWeight.bold,
-              color: Color(0xFF94A3B8),
-              letterSpacing: 1.2,
-            ),
-          ),
-          const SizedBox(height: 16),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Expanded(
                 child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    _buildInfoRow('Nombre', usuario['nombre']),
-                    _buildInfoRow('Email', usuario['email']),
-                    _buildInfoRow('Registro', usuario['fecha_registro']),
-                    _buildInfoRow('Ubicación', usuario['ubicacion'] ?? 'No especificada'),
-                    _buildInfoRow('WhatsApp', usuario['whatsapp'] ?? 'No disponible', isWhatsApp: true),
-                  ],
-                ),
-              ),
-              const SizedBox(width: 16),
-              Container(
-                width: 110,
-                height: 110,
-                decoration: BoxDecoration(
-                  gradient: const LinearGradient(
-                    colors: [Color(0xFFF1F5F9), Color(0xFFE2E8F0)],
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                  ),
-                  borderRadius: BorderRadius.circular(15),
-                ),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    const Icon(
-                      Icons.location_on,
-                      color: Color(0xFFE64A19),
-                      size: 32,
+                    Text(
+                      title,
+                      style: TextStyle(
+                        fontSize: 10,
+                        color: isDark ? Colors.white70 : const Color(0xFF64748B),
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: 0.5,
+                      ),
                     ),
-                    const SizedBox(height: 8),
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 4.0),
-                      child: Text(
-                        usuario['ubicacion'] ?? 'SIN UBICACIÓN',
-                        textAlign: TextAlign.center,
-                        style: const TextStyle(
-                          fontSize: 10,
-                          fontWeight: FontWeight.bold,
-                          color: Color(0xFF475569),
-                        ),
+                    const SizedBox(height: 4),
+                    Text(
+                      value,
+                      style: TextStyle(
+                        fontSize: 20,
+                        fontWeight: FontWeight.w800,
+                        color: isDark ? Colors.white : const Color(0xFF0F172A),
                       ),
                     ),
                   ],
                 ),
               ),
+              Container(
+                padding: const EdgeInsets.all(10),
+                decoration: BoxDecoration(
+                  color: isDark ? Colors.white.withOpacity(0.15) : const Color(0xFFF1F5F9),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Icon(icon, color: isDark ? Colors.white : const Color(0xFF1F3147), size: 22),
+              ),
             ],
           ),
-        ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildPersonalInfo(Map usuario) {
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(30),
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+        child: Container(
+          padding: const EdgeInsets.all(24),
+          decoration: BoxDecoration(
+            color: Colors.white.withOpacity(0.9),
+            borderRadius: BorderRadius.circular(30),
+            border: Border.all(color: Colors.white.withOpacity(0.5), width: 1),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withOpacity(0.06),
+                blurRadius: 20,
+                offset: const Offset(0, 8),
+              )
+            ],
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text(
+                'INFORMACIÓN PERSONAL',
+                style: TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.bold,
+                  color: Color(0xFF94A3B8),
+                  letterSpacing: 1.2,
+                ),
+              ),
+              const SizedBox(height: 16),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    child: Column(
+                      children: [
+                        _buildInfoRow('Nombre', usuario['nombre']),
+                        _buildInfoRow('Email', usuario['email']),
+                        _buildInfoRow('Registro', usuario['fecha_registro']),
+                        _buildInfoRow('Ubicación', usuario['ubicacion'] ?? 'No especificada'),
+                        _buildInfoRow('WhatsApp', usuario['whatsapp'] ?? 'No disponible', isWhatsApp: true),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 16),
+                  Container(
+                    width: 100,
+                    height: 100,
+                    decoration: BoxDecoration(
+                      gradient: const LinearGradient(
+                        colors: [Color(0xFFF1F5F9), Color(0xFFE2E8F0)],
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                      ),
+                      borderRadius: BorderRadius.circular(20),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withOpacity(0.05),
+                          blurRadius: 10,
+                          offset: const Offset(0, 4),
+                        )
+                      ],
+                    ),
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        const Icon(
+                          Icons.location_on,
+                          color: Color(0xFFE64A19),
+                          size: 32,
+                        ),
+                        const SizedBox(height: 8),
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 4.0),
+                          child: Text(
+                            usuario['ubicacion'] ?? 'SIN UBICACIÓN',
+                            textAlign: TextAlign.center,
+                            style: const TextStyle(
+                              fontSize: 10,
+                              fontWeight: FontWeight.bold,
+                              color: Color(0xFF475569),
+                            ),
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }
 
   Widget _buildInfoRow(String label, String? value, {bool isWhatsApp = false}) {
     return Padding(
-      padding: const EdgeInsets.only(bottom: 8.0),
+      padding: const EdgeInsets.only(bottom: 10.0),
       child: Row(
         children: [
           SizedBox(
@@ -465,18 +534,19 @@ class _PerfilPageState extends State<PerfilPage> {
           Expanded(
             child: Row(
               children: [
-                if (isWhatsApp && value != null) ...[
+                if (isWhatsApp && value != null && value != 'No disponible') ...[
                   Image.network(
                     'https://cdn-icons-png.flaticon.com/512/124/124034.png',
                     width: 14,
                     height: 14,
+                    errorBuilder: (_, __, ___) => const SizedBox(width: 14),
                   ),
                   const SizedBox(width: 4),
                 ],
                 Expanded(
                   child: Text(
                     value ?? '-',
-                    style: const TextStyle(fontSize: 12, color: Color(0xFF1E293B), fontWeight: FontWeight.bold),
+                    style: const TextStyle(fontSize: 13, color: Color(0xFF1E293B), fontWeight: FontWeight.bold),
                     overflow: TextOverflow.ellipsis,
                   ),
                 ),
@@ -489,52 +559,67 @@ class _PerfilPageState extends State<PerfilPage> {
   }
 
   Widget _buildRecentOrders(List ventas) {
-    return Container(
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(30),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.05),
-            blurRadius: 20,
-            offset: const Offset(0, 4),
-          )
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Text(
-            'GESTIÓN DE PEDIDOS',
-            style: TextStyle(
-              fontSize: 12,
-              fontWeight: FontWeight.bold,
-              color: Color(0xFF94A3B8),
-              letterSpacing: 1.2,
-            ),
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(30),
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+        child: Container(
+          padding: const EdgeInsets.all(24),
+          decoration: BoxDecoration(
+            color: Colors.white.withOpacity(0.9),
+            borderRadius: BorderRadius.circular(30),
+            border: Border.all(color: Colors.white.withOpacity(0.5), width: 1),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withOpacity(0.06),
+                blurRadius: 20,
+                offset: const Offset(0, 8),
+              )
+            ],
           ),
-          const SizedBox(height: 16),
-          if (ventas.isEmpty)
-            const Text('No hay pedidos recientes', style: TextStyle(color: Colors.grey))
-          else
-            ...ventas.map((v) => _buildOrderItem(v)),
-        ],
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text(
+                'GESTIÓN DE PEDIDOS',
+                style: TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.bold,
+                  color: Color(0xFF94A3B8),
+                  letterSpacing: 1.2,
+                ),
+              ),
+              const SizedBox(height: 16),
+              if (ventas.isEmpty)
+                const Center(
+                  child: Padding(
+                    padding: EdgeInsets.all(16.0),
+                    child: Text('No hay pedidos recientes', style: TextStyle(color: Colors.grey)),
+                  ),
+                )
+              else
+                ...ventas.map((v) => _buildOrderItem(v)),
+            ],
+          ),
+        ),
       ),
     );
   }
 
   Widget _buildOrderItem(Map venta) {
+    final imagenProducto = venta['imagen'] ?? venta['producto_imagen'] ?? venta['foto'] ?? '';
+    final imageUrl = _buildProductImageUrl(imagenProducto.toString());
+
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: const Color(0xFFFAFAFA),
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: const Color(0xFFF8FAFC)),
+        border: Border.all(color: Colors.white, width: 1),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.02),
+            color: Colors.black.withOpacity(0.03),
             blurRadius: 10,
             offset: const Offset(0, 2),
           )
@@ -549,7 +634,16 @@ class _PerfilPageState extends State<PerfilPage> {
               color: const Color(0xFFF1F5F9),
               borderRadius: BorderRadius.circular(12),
             ),
-            child: const Icon(Icons.shopping_bag_outlined, color: Colors.grey),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(12),
+              child: imageUrl.isNotEmpty
+                ? Image.network(
+                    imageUrl,
+                    fit: BoxFit.cover,
+                    errorBuilder: (_, __, ___) => const Icon(Icons.shopping_bag_outlined, color: Colors.grey),
+                  )
+                : const Icon(Icons.shopping_bag_outlined, color: Colors.grey),
+            ),
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -558,27 +652,28 @@ class _PerfilPageState extends State<PerfilPage> {
               children: [
                 Text(
                   venta['producto'] ?? 'Pedido',
-                  style: const TextStyle(fontWeight: FontWeight.bold, color: Color(0xFF1E293B)),
+                  style: const TextStyle(fontWeight: FontWeight.bold, color: Color(0xFF1E293B), fontSize: 14),
                 ),
+                const SizedBox(height: 2),
                 Text(
-                  'De: ${venta['comprador_nombre']}',
-                  style: const TextStyle(fontSize: 10, color: Color(0xFF94A3B8)),
+                  'De: ${venta['comprador_nombre'] ?? 'Cliente'}',
+                  style: const TextStyle(fontSize: 11, color: Color(0xFF94A3B8)),
                 ),
               ],
             ),
           ),
           Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
             decoration: BoxDecoration(
-              color: const Color(0xFFF0F9F4),
+              color: const Color(0xFFE8F5E9),
               borderRadius: BorderRadius.circular(20),
             ),
             child: const Text(
               'Ver pedido',
-              style: TextStyle(color: Color(0xFF48B072), fontSize: 10, fontWeight: FontWeight.bold),
+              style: TextStyle(color: Color(0xFF2E7D32), fontSize: 11, fontWeight: FontWeight.bold),
             ),
           ),
-          const SizedBox(width: 8),
+          const SizedBox(width: 4),
           const Icon(Icons.chevron_right, color: Color(0xFFCBD5E1), size: 20),
         ],
       ),
@@ -586,60 +681,110 @@ class _PerfilPageState extends State<PerfilPage> {
   }
 
   Widget _buildMyProducts(List productos) {
-    return Container(
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(30),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.05),
-            blurRadius: 20,
-            offset: const Offset(0, 4),
-          )
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Text(
-            'MIS PRODUCTOS',
-            style: TextStyle(
-              fontSize: 12,
-              fontWeight: FontWeight.bold,
-              color: Color(0xFF94A3B8),
-              letterSpacing: 1.2,
-            ),
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(30),
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+        child: Container(
+          padding: const EdgeInsets.all(24),
+          decoration: BoxDecoration(
+            color: Colors.white.withOpacity(0.9),
+            borderRadius: BorderRadius.circular(30),
+            border: Border.all(color: Colors.white.withOpacity(0.5), width: 1),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withOpacity(0.06),
+                blurRadius: 20,
+                offset: const Offset(0, 8),
+              )
+            ],
           ),
-          const SizedBox(height: 16),
-          if (productos.isEmpty)
-            const Text('Aún no has publicado productos', style: TextStyle(color: Colors.grey))
-          else
-            ...productos.map((p) => _buildProductItem(p)),
-        ],
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text(
+                'MIS PRODUCTOS',
+                style: TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.bold,
+                  color: Color(0xFF94A3B8),
+                  letterSpacing: 1.2,
+                ),
+              ),
+              const SizedBox(height: 16),
+              if (productos.isEmpty)
+                const Center(
+                  child: Padding(
+                    padding: EdgeInsets.all(16.0),
+                    child: Text('Aún no has publicado productos', style: TextStyle(color: Colors.grey)),
+                  ),
+                )
+              else
+                ...productos.map((p) => _buildProductItem(p)),
+            ],
+          ),
+        ),
       ),
     );
   }
 
   Widget _buildProductItem(Map p) {
+    final imageUrl = _buildProductImageUrl(p['imagen']?.toString());
+    debugPrint("Producto: ${p['nombre']} | Imagen URL: $imageUrl");
+
     return Padding(
-      padding: const EdgeInsets.only(bottom: 20.0),
+      padding: const EdgeInsets.only(bottom: 24.0),
       child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Container(
-            width: 150,
-            height: 150,
+            width: 130,
+            height: 130,
             decoration: BoxDecoration(
               color: const Color(0xFFF1F5F9),
               borderRadius: BorderRadius.circular(20),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withOpacity(0.08),
+                  blurRadius: 12,
+                  offset: const Offset(0, 4),
+                )
+              ],
             ),
             child: ClipRRect(
               borderRadius: BorderRadius.circular(20),
-              child: Image.network(
-                "$baseUrl/${p['imagen']}",
-                fit: BoxFit.cover,
-                errorBuilder: (_, __, ___) => const Icon(Icons.image, size: 50),
-              ),
+              child: imageUrl.isNotEmpty
+                ? Image.network(
+                    imageUrl,
+                    fit: BoxFit.cover,
+                    width: 130,
+                    height: 130,
+                    errorBuilder: (ctx, error, stackTrace) {
+                      debugPrint("Error cargando imagen de producto: $error");
+                      return Container(
+                        color: const Color(0xFFF1F5F9),
+                        child: const Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Icon(Icons.image_not_supported, color: Colors.grey, size: 32),
+                            SizedBox(height: 4),
+                            Text('Sin imagen', style: TextStyle(fontSize: 10, color: Colors.grey)),
+                          ],
+                        ),
+                      );
+                    },
+                  )
+                : Container(
+                    color: const Color(0xFFF1F5F9),
+                    child: const Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(Icons.image, color: Colors.grey, size: 32),
+                        SizedBox(height: 4),
+                        Text('Sin imagen', style: TextStyle(fontSize: 10, color: Colors.grey)),
+                      ],
+                    ),
+                  ),
             ),
           ),
           const SizedBox(width: 16),
@@ -649,20 +794,23 @@ class _PerfilPageState extends State<PerfilPage> {
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 Text(
-                  '\$${p['precio']}',
-                  style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold, color: Color(0xFF1E293B)),
+                  '\$${p['precio'] ?? '0'}',
+                  style: const TextStyle(fontSize: 26, fontWeight: FontWeight.bold, color: Color(0xFF1E293B)),
                 ),
+                const SizedBox(height: 4),
                 Text(
-                  p['nombre'] ?? '',
-                  style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: Color(0xFF475569)),
+                  p['nombre'] ?? 'Producto sin nombre',
+                  style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: Color(0xFF475569)),
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
                 ),
-                const SizedBox(height: 20),
+                const SizedBox(height: 16),
                 Row(
                   children: [
                     _buildActionButton(Icons.visibility_outlined, const Color(0xFFE0F2F1), const Color(0xFF4DB6AC), 'VER'),
-                    const SizedBox(width: 10),
+                    const SizedBox(width: 12),
                     _buildActionButton(Icons.edit_outlined, const Color(0xFFFFF3E0), const Color(0xFFFFB74D), 'EDITA'),
-                    const SizedBox(width: 10),
+                    const SizedBox(width: 12),
                     _buildActionButton(Icons.delete_outline, const Color(0xFFFFEBEE), const Color(0xFFE57373), 'BORRA'),
                   ],
                 )
@@ -680,61 +828,85 @@ class _PerfilPageState extends State<PerfilPage> {
         Container(
           width: 36,
           height: 36,
-          decoration: BoxDecoration(color: bgColor, shape: BoxShape.circle),
-          child: Icon(icon, color: iconColor, size: 20),
+          decoration: BoxDecoration(
+            color: bgColor, 
+            shape: BoxShape.circle,
+            boxShadow: [
+              BoxShadow(
+                color: iconColor.withOpacity(0.2),
+                blurRadius: 6,
+                offset: const Offset(0, 2),
+              )
+            ],
+          ),
+          child: Icon(icon, color: iconColor, size: 18),
         ),
         const SizedBox(height: 4),
         Text(
           label,
-          style: const TextStyle(fontSize: 8, color: Color(0xFF94A3B8), fontWeight: FontWeight.bold),
+          style: const TextStyle(fontSize: 9, color: Color(0xFF94A3B8), fontWeight: FontWeight.bold),
         ),
       ],
     );
   }
 
+  // BOTÓN PUBLICAR PRODUCTO - REDISEÑADO CIRCULAR
   Widget _buildFloatingActionButton() {
     return Positioned(
-      bottom: 30,
+      bottom: 24,
       right: 20,
       child: Container(
+        width: 96,
+        height: 96,
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(30),
-          gradient: const LinearGradient(
-            colors: [Color(0xFF1F3147), Color(0xFF2C4A6E)],
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-          ),
+          color: const Color(0xFFE0F2F1), // Verde menta muy claro
+          shape: BoxShape.circle,
+          border: Border.all(color: Colors.white, width: 4), // Borde blanco grueso
           boxShadow: [
             BoxShadow(
-              color: const Color(0xFF1F3147).withOpacity(0.4),
-              blurRadius: 20,
-              offset: const Offset(0, 10),
-            )
+              color: Colors.black.withOpacity(0.1),
+              blurRadius: 12,
+              spreadRadius: 2,
+              offset: const Offset(0, 6),
+            ),
           ],
         ),
         child: Material(
           color: Colors.transparent,
+          shape: const CircleBorder(),
           child: InkWell(
             onTap: () {},
-            borderRadius: BorderRadius.circular(30),
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
-              child: const Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(Icons.add_circle_outline, color: Colors.white, size: 24),
-                  SizedBox(width: 12),
-                  Text(
-                    'PUBLICAR PRODUCTO',
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontWeight: FontWeight.w800,
-                      fontSize: 13,
-                      letterSpacing: 1.1,
-                    ),
+            customBorder: const CircleBorder(),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                const Icon(
+                  Icons.add,
+                  color: Color(0xFF2E7D32), // Verde oscuro
+                  size: 28,
+                ),
+                const SizedBox(height: 2),
+                const Text(
+                  'PUBLICAR',
+                  style: TextStyle(
+                    color: Color(0xFF2E7D32),
+                    fontSize: 9,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: 0.5,
+                    height: 1.0,
                   ),
-                ],
-              ),
+                ),
+                const Text(
+                  'PRODUCTO',
+                  style: TextStyle(
+                    color: Color(0xFF2E7D32),
+                    fontSize: 9,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: 0.5,
+                    height: 1.0,
+                  ),
+                ),
+              ],
             ),
           ),
         ),

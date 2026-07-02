@@ -6,7 +6,9 @@ import 'carrito.dart';
 import 'constants.dart';
 import 'login_page.dart';
 
-// ─── Color Palette (matches HTML theme) ──────────────────────────────────────
+// ═══════════════════════════════════════════════════════════════════════════════
+// PALETA DE COLORES PRINCIPAL
+// ═══════════════════════════════════════════════════════════════════════════════
 const kPrimary = Color(0xFF0058BE);
 const kPrimaryContainer = Color(0xFF2170E4);
 const kOnPrimary = Colors.white;
@@ -20,7 +22,9 @@ const kPriceRed = Color(0xFFDC2626);
 const kSearchBg = Color(0xFF334155);
 const kSearchBtn = Color(0xFF94A3B8);
 
-// ─── Main ────────────────────────────────────────────────────────────────────
+// ═══════════════════════════════════════════════════════════════════════════════
+// PUNTO DE ENTRADA DE LA APLICACIÓN
+// ═══════════════════════════════════════════════════════════════════════════════
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
   runApp(const MyApp());
@@ -45,7 +49,10 @@ class MyApp extends StatelessWidget {
   }
 }
 
-// ─── Root Screen (maneja BottomNav) ──────────────────────────────────────────
+// ═══════════════════════════════════════════════════════════════════════════════
+// NAVEGACIÓN PRINCIPAL (Bottom Navigation)
+// Gestiona las pestañas: Home, Explore, Cart, Profile
+// ═══════════════════════════════════════════════════════════════════════════════
 class RootScreen extends StatefulWidget {
   const RootScreen({super.key});
   @override
@@ -57,6 +64,7 @@ class _RootScreenState extends State<RootScreen> {
 
   void _onTabTap(int index) => setState(() => _selectedIndex = index);
 
+  // Cambia el contenido según la pestaña seleccionada
   Widget _buildBody() {
     switch (_selectedIndex) {
       case 0:
@@ -83,7 +91,9 @@ class _RootScreenState extends State<RootScreen> {
   }
 }
 
-// ─── Bottom Navigation ────────────────────────────────────────────────────────
+
+// BARRA DE NAVEGACIÓN INFERIOR PERSONALIZADA
+
 class _BottomNav extends StatelessWidget {
   final int selected;
   final void Function(int) onTap;
@@ -175,7 +185,9 @@ class _NavTab {
       {required this.icon, required this.filledIcon, required this.label});
 }
 
-// ─── Placeholder ──────────────────────────────────────────────────────────────
+
+// PANTALLA PLACEHOLDER (para pestañas en construcción)
+
 class _PlaceholderScreen extends StatelessWidget {
   final String label;
   const _PlaceholderScreen({required this.label});
@@ -186,7 +198,10 @@ class _PlaceholderScreen extends StatelessWidget {
               style: const TextStyle(fontSize: 28, color: kOnSurfaceVariant))));
 }
 
-// ─── Search Delegate ──────────────────────────────────────────────────────────
+
+// DELEGADO DE BÚSQUEDA DE PRODUCTOS
+// Permite buscar productos desde la barra superior
+
 class ProductoSearchDelegate extends SearchDelegate {
   final List productos;
   ProductoSearchDelegate(this.productos);
@@ -235,9 +250,9 @@ class ProductoSearchDelegate extends SearchDelegate {
   }
 }
 
-// ═══════════════════════════════════════════════════════════════════════════════
-// HOME SCREEN
-// ═══════════════════════════════════════════════════════════════════════════════
+// PANTALLA HOME (Pantalla Principal)
+// Contiene: Header, Carrusel, Categorías y Productos Destacados
+
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
   @override
@@ -253,11 +268,13 @@ class _HomeScreenState extends State<HomeScreen> {
   final TextEditingController _searchController = TextEditingController();
   int _currentPage = 0;
 
-  // Carrusel data
+ 
+  // DATOS DEL CARRUSEL (Banners promocionales)
+  
   final List<Map<String, String>> _slides = [
     {
       'img': 'assets/carrusel/banner1.jpg',
-      'titulo': 'No cesitas un local para vender',
+      'titulo': 'No necesitas un local para vender',
       'sub': 'Inicia a vender desde casa'
     },
     {
@@ -272,7 +289,9 @@ class _HomeScreenState extends State<HomeScreen> {
     },
   ];
 
-  // Categorías
+
+  // LISTA DE CATEGORÍAS
+
   final List<Map<String, dynamic>> _cats = [
     {'label': 'Smartphones', 'icon': Icons.smartphone_rounded},
     {'label': 'Laptops', 'icon': Icons.laptop_mac_rounded},
@@ -303,7 +322,6 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: kSurface,
-      // ── Fixed Header ──────────────────────────────────────────────────────
       appBar: PreferredSize(
         preferredSize: const Size.fromHeight(120),
         child: _buildHeader(context),
@@ -312,34 +330,31 @@ class _HomeScreenState extends State<HomeScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // ── Hero Slider ────────────────────────────────────────────────
+            // Carrusel de banners
             _buildHeroSlider(),
-            // ── Welcome + Categories ───────────────────────────────────────
+            // Categorías y bienvenida
             _buildWelcomeAndCategories(),
-            // ── Featured Products ──────────────────────────────────────────
+            // Grid de productos
             _buildFeaturedProducts(),
-            const SizedBox(height: 16),
+            const SizedBox(height: 24),
           ],
         ),
       ),
     );
   }
 
-  // ── barra de encabezado ──────────────────────────────────────────────────────────────────
+  
+  // SECCIÓN: HEADER (Logo + Barra de búsqueda)
+ 
   Widget _buildHeader(BuildContext context) {
     return AppBar(
-      //degradado azul para el header
       backgroundColor: const Color.fromARGB(255, 0, 89, 190),
-      
-
-      
       elevation: 4,
       automaticallyImplyLeading: false,
       flexibleSpace: SafeArea(
         child: Column(
           children: [
             const SizedBox(height: 10),
-
             // Logo centrado
             Center(
               child: ClipRect(
@@ -356,7 +371,6 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
             ),
             const SizedBox(height: 12),
-
             // Barra de búsqueda
             Padding(
               padding: const EdgeInsets.fromLTRB(18, 0, 18, 10),
@@ -449,13 +463,14 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  // ── carrusel ─────────────────────────────────────────────────────────────
+ 
+  // SECCIÓN: CARRUSEL HERO (Banners deslizables)
+ 
   Widget _buildHeroSlider() {
     return SizedBox(
       height: 280,
       child: Stack(
         children: [
-          // PageView
           PageView.builder(
             controller: _pageController,
             onPageChanged: (i) => setState(() => _currentPage = i),
@@ -465,7 +480,6 @@ class _HomeScreenState extends State<HomeScreen> {
               return Stack(
                 fit: StackFit.expand,
                 children: [
-                  // Background image
                   Image.asset(
                     slide['img']!,
                     fit: BoxFit.cover,
@@ -476,9 +490,7 @@ class _HomeScreenState extends State<HomeScreen> {
                           Container(color: const Color(0xFF1E3A5F)),
                     ),
                   ),
-                  // Dark overlay
                   Container(color: Colors.black.withOpacity(0.30)),
-                  // Bottom text card
                   Positioned(
                     left: 16,
                     right: 40,
@@ -515,7 +527,6 @@ class _HomeScreenState extends State<HomeScreen> {
                                   fontSize: 13),
                             ),
                             const SizedBox(height: 10),
-                            // Dots
                             Row(
                               children: List.generate(
                                   _slides.length,
@@ -540,7 +551,7 @@ class _HomeScreenState extends State<HomeScreen> {
               );
             },
           ),
-          // Left arrow
+          // Flecha izquierda
           Positioned(
             left: 8,
             top: 0,
@@ -554,7 +565,7 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
             ),
           ),
-          // Right arrow
+          // Flecha derecha
           Positioned(
             right: 8,
             top: 0,
@@ -573,7 +584,9 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  // ── bienvenidos y Categories ─────────────────────────────────────────────────────
+  
+  // SECCIÓN: BIENVENIDA + CATEGORÍAS (Burbujas horizontales)
+  
   Widget _buildWelcomeAndCategories() {
     return Container(
       decoration: BoxDecoration(
@@ -640,7 +653,10 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  // ── Featured Products ─────────────────────────────────────────────────────────
+  
+  // SECCIÓN: PRODUCTOS DESTACADOS
+  // Muestra la primera tarjeta grande y el resto en grid de 2 columnas
+ 
   Widget _buildFeaturedProducts() {
     return FutureBuilder<List>(
       future: _productosFuture,
@@ -663,6 +679,7 @@ class _HomeScreenState extends State<HomeScreen> {
         _productosCache = snapshot.data ?? [];
         List filtered = _productosCache;
 
+        // Filtrado por categoría seleccionada
         if (_categoriaSeleccionada != null) {
           final q = _categoriaSeleccionada!.toLowerCase().split(' ').first;
           filtered = _productosCache.where((p) {
@@ -686,7 +703,6 @@ class _HomeScreenState extends State<HomeScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Section title
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
@@ -705,20 +721,20 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
               const SizedBox(height: 16),
 
-              // First product: large card
+              // Primera tarjeta: grande y horizontal
               _LargeProductCard(producto: filtered[0]),
-              const SizedBox(height: 16),
+              const SizedBox(height: 20),
 
-              // Remaining products: 2-col grid
+              // Resto: grid 2 columnas
               if (filtered.length > 1)
                 GridView.builder(
                   shrinkWrap: true,
                   physics: const NeverScrollableScrollPhysics(),
                   gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                     crossAxisCount: 2,
-                    crossAxisSpacing: 16,
-                    mainAxisSpacing: 16,
-                    childAspectRatio: 0.80,
+                    crossAxisSpacing: 14,
+                    mainAxisSpacing: 14,
+                    childAspectRatio: 0.72,
                   ),
                   itemCount: filtered.length - 1,
                   itemBuilder: (context, index) =>
@@ -732,7 +748,10 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 }
 
-// ─── Category Card ────────────────────────────────────────────────────────────
+
+// COMPONENTE: BURBUJA DE CATEGORÍA
+// Botón circular con icono para filtrar productos
+
 class _CategoryBubble extends StatelessWidget {
   final String label;
   final IconData icon;
@@ -754,7 +773,6 @@ class _CategoryBubble extends StatelessWidget {
         width: 95,
         child: Column(
           children: [
-            //animasion de las categorias
             AnimatedContainer(
               duration: const Duration(milliseconds: 250),
               width: 64,
@@ -818,7 +836,10 @@ class _CategoryBubble extends StatelessWidget {
   }
 }
 
-// ─── Large Product Card ───────────────────────────────────────────────────────
+
+// COMPONENTE: TARJETA GRANDE (PRIMER PRODUCTO)
+// Tarjeta destacada horizontal con imagen grande
+
 class _LargeProductCard extends StatelessWidget {
   final Map producto;
   const _LargeProductCard({required this.producto});
@@ -826,90 +847,150 @@ class _LargeProductCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = producto;
+    final String imageUrl = "$baseUrl/imagenes/${p['imagen'] ?? ''}";
+
     return GestureDetector(
       onTap: () => Navigator.push(context,
           MaterialPageRoute(builder: (_) => ProductoDetalle(producto: p))),
       child: Container(
         decoration: BoxDecoration(
           color: kSurfaceLowest,
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: kOutlineVariant),
+          borderRadius: BorderRadius.circular(20),
           boxShadow: [
             BoxShadow(
-                color: Colors.black.withOpacity(0.04),
-                blurRadius: 6,
-                offset: const Offset(0, 2))
+              color: Colors.black.withOpacity(0.08),
+              blurRadius: 20,
+              offset: const Offset(0, 8),
+            ),
+            BoxShadow(
+              color: Colors.black.withOpacity(0.03),
+              blurRadius: 6,
+              offset: const Offset(0, 2),
+            ),
           ],
         ),
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.center,
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Image
-            ClipRRect(
-              borderRadius:
-                  const BorderRadius.vertical(top: Radius.circular(12)),
-              child: SizedBox(
-                height: 280,
-                width: double.infinity,
-                child: Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: Image.network(
-                    "$baseUrl/imagenes/${p['imagen']}",
-                    fit: BoxFit.contain,
-                    errorBuilder: (_, __, ___) => const Center(
-                        child: Icon(Icons.image,
-                            size: 80, color: kOutlineVariant)),
+            // Imagen con badge "Destacado"
+            Stack(
+              children: [
+                ClipRRect(
+                  borderRadius:
+                      const BorderRadius.vertical(top: Radius.circular(20)),
+                  child: SizedBox(
+                    height: 240,
+                    width: double.infinity,
+                    child: Image.network(
+                      imageUrl,
+                      fit: BoxFit.cover,
+                      errorBuilder: (_, __, ___) => Container(
+                        color: const Color(0xFFF1F5F9),
+                        child: const Center(
+                          child: Icon(Icons.image, size: 64, color: Color(0xFFCBD5E1)),
+                        ),
+                      ),
+                    ),
                   ),
                 ),
-              ),
+                // Badge "Destacado"
+                Positioned(
+                  top: 16,
+                  left: 16,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                    decoration: BoxDecoration(
+                      color: kPrimary,
+                      borderRadius: BorderRadius.circular(20),
+                      boxShadow: [
+                        BoxShadow(
+                          color: kPrimary.withOpacity(0.3),
+                          blurRadius: 8,
+                          offset: const Offset(0, 2),
+                        ),
+                      ],
+                    ),
+                    child: const Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(Icons.star_rounded, color: Colors.white, size: 14),
+                        SizedBox(width: 4),
+                        Text(
+                          'DESTACADO',
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontSize: 11,
+                            fontWeight: FontWeight.w800,
+                            letterSpacing: 0.5,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
             ),
-            // Info
+            // Información del producto
             Padding(
-              padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
+              padding: const EdgeInsets.fromLTRB(20, 16, 20, 20),
               child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
                     p['nombre'] ?? '',
-                    textAlign: TextAlign.center,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
                       fontFamily: 'Epilogue',
-                      fontSize: 20,
+                      fontSize: 18,
                       fontWeight: FontWeight.w700,
                       color: Color(0xFF1E293B),
+                      height: 1.3,
                     ),
                   ),
                   const SizedBox(height: 8),
-                  Text(
-                    '\$${p['precio']}',
-                    style: const TextStyle(
-                      fontFamily: 'Epilogue',
-                      fontSize: 26,
-                      fontWeight: FontWeight.w800,
-                      color: kPriceRed,
-                    ),
-                  ),
-                  const SizedBox(height: 16),
-                  SizedBox(
-                    width: double.infinity,
-                    child: ElevatedButton(
-                      onPressed: () => Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                              builder: (_) => ProductoDetalle(producto: p))),
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: const Color(0xFF3B82F6),
-                        foregroundColor: Colors.white,
-                        padding: const EdgeInsets.symmetric(vertical: 16),
-                        shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(8)),
-                        elevation: 0,
-                        textStyle: const TextStyle(
-                            fontFamily: 'Epilogue',
-                            fontSize: 16,
-                            fontWeight: FontWeight.w700),
+                  Row(
+                    children: [
+                      Text(
+                        '\$${p['precio']}',
+                        style: const TextStyle(
+                          fontFamily: 'Epilogue',
+                          fontSize: 28,
+                          fontWeight: FontWeight.w800,
+                          color: kPriceRed,
+                        ),
                       ),
-                      child: const Text('Ver más'),
-                    ),
+                      const Spacer(),
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                        decoration: BoxDecoration(
+                          color: kPrimary,
+                          borderRadius: BorderRadius.circular(12),
+                          boxShadow: [
+                            BoxShadow(
+                              color: kPrimary.withOpacity(0.25),
+                              blurRadius: 8,
+                              offset: const Offset(0, 4),
+                            ),
+                          ],
+                        ),
+                        child: const Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              'Ver producto',
+                              style: TextStyle(
+                                color: Colors.white,
+                                fontSize: 13,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                            SizedBox(width: 6),
+                            Icon(Icons.arrow_forward_rounded, color: Colors.white, size: 16),
+                          ],
+                        ),
+                      ),
+                    ],
                   ),
                 ],
               ),
@@ -921,7 +1002,10 @@ class _LargeProductCard extends StatelessWidget {
   }
 }
 
-// ─── Small Product Card ───────────────────────────────────────────────────────
+
+// COMPONENTE: TARJETA PEQUEÑA (GRID 2 COLUMNAS)
+// Tarjetas compactas para el resto de productos
+
 class _SmallProductCard extends StatefulWidget {
   final Map producto;
   const _SmallProductCard({required this.producto});
@@ -936,6 +1020,11 @@ class _SmallProductCardState extends State<_SmallProductCard> {
   @override
   Widget build(BuildContext context) {
     final p = widget.producto;
+    final String imageUrl = "$baseUrl/imagenes/${p['imagen'] ?? ''}";
+    
+    // Obtiene el nombre del vendedor desde distintos posibles campos de la API
+    final String vendedor = p['vendedor_nombre'] ?? p['tienda'] ?? p['vendedor'] ?? 'Tienda';
+
     return GestureDetector(
       onTapDown: (_) => setState(() => _pressed = true),
       onTapUp: (_) {
@@ -950,54 +1039,90 @@ class _SmallProductCardState extends State<_SmallProductCard> {
         child: Container(
           decoration: BoxDecoration(
             color: kSurfaceLowest,
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: kOutlineVariant),
+            borderRadius: BorderRadius.circular(20),
             boxShadow: [
               BoxShadow(
-                  color: Colors.black.withOpacity(0.04),
-                  blurRadius: 4,
-                  offset: const Offset(0, 2))
+                color: Colors.black.withOpacity(0.06),
+                blurRadius: 12,
+                offset: const Offset(0, 4),
+              ),
+              BoxShadow(
+                color: Colors.black.withOpacity(0.02),
+                blurRadius: 4,
+                offset: const Offset(0, 1),
+              ),
             ],
           ),
-          child: Padding(
-            padding: const EdgeInsets.all(12),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                // Image
-                Expanded(
-                  child: Center(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+           
+              // IMAGEN DEL PRODUCTO
+             
+              Expanded(
+                child: ClipRRect(
+                  borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
+                  child: Container(
+                    width: double.infinity,
+                    color: const Color(0xFFF8FAFC),
                     child: Image.network(
-                      "$baseUrl/imagenes/${p['imagen']}",
+                      imageUrl,
                       fit: BoxFit.contain,
-                      errorBuilder: (_, __, ___) => const Icon(Icons.image,
-                          size: 48, color: kOutlineVariant),
+                      errorBuilder: (_, __, ___) => const Center(
+                        child: Icon(Icons.image, size: 40, color: Color(0xFFCBD5E1)),
+                      ),
                     ),
                   ),
                 ),
-                const SizedBox(height: 8),
-                // Name
-                Text(
-                  p['nombre'] ?? '',
-                  style: const TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w600,
-                      color: kOnSurface),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
+              ),
+              
+              // INFORMACIÓN DEL PRODUCTO (Nombre centrado + Precio + Vendedor)
+            
+              Padding(
+                padding: const EdgeInsets.fromLTRB(12, 10, 12, 14),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                    // Nombre del producto centrado
+                    Text(
+                      p['nombre'] ?? '',
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w600,
+                        color: kOnSurface,
+                        height: 1.3,
+                      ),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    const SizedBox(height: 6),
+                    // Precio del producto
+                    Text(
+                      '\$${p['precio']}',
+                      style: const TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w800,
+                        color: kPriceRed,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    // Nombre del vendedor
+                    Text(
+                      vendedor,
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w500,
+                        color: Color(0xFF64748B),
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ],
                 ),
-                const SizedBox(height: 4),
-                // Price
-                Text(
-                  '\$${p['precio']}',
-                  style: const TextStyle(
-                    fontSize: 15,
-                    fontWeight: FontWeight.w700,
-                    color: kPriceRed,
-                  ),
-                ),
-              ],
-            ),
+              ),
+            ],
           ),
         ),
       ),
@@ -1005,7 +1130,10 @@ class _SmallProductCardState extends State<_SmallProductCard> {
   }
 }
 
-// ─── Slider Arrow ─────────────────────────────────────────────────────────────
+
+// COMPONENTE: FLECHA DEL CARRUSEL
+// Botones circulares para navegar entre banners
+
 class _SliderArrow extends StatelessWidget {
   final IconData icon;
   final VoidCallback onTap;

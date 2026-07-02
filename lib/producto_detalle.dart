@@ -466,49 +466,60 @@ class _ProductoDetalleState extends State<ProductoDetalle> {
                               return const Text("No hay opiniones aún.",
                                   style: TextStyle(color: Colors.black54));
                             }
-                            return ListView.builder(
+                            return ListView.separated(
                               shrinkWrap: true,
                               physics: const NeverScrollableScrollPhysics(),
                               itemCount: snapshot.data!.length,
+                              separatorBuilder: (context, index) => const Divider(
+                                color: Colors.black12,
+                                height: 32,
+                              ),
                               itemBuilder: (context, index) {
                                 final resena = snapshot.data![index];
-                                return Padding(
-                                  padding: const EdgeInsets.only(bottom: 16),
-                                  child: Row(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      CircleAvatar(
-                                        radius: 16,
-                                        backgroundColor: Colors.white,
-                                        child: Text(
-                                            (resena['nombre'] ?? '?')[0]
-                                                .toUpperCase(),
-                                            style: const TextStyle(
-                                                color: Colors.black,
-                                                fontSize: 12,
-                                                fontWeight: FontWeight.bold)),
+                                final int rating = int.tryParse(resena['calificacion']?.toString() ?? '5') ?? 5;
+                                return Row(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    CircleAvatar(
+                                      radius: 20,
+                                      backgroundImage: NetworkImage(
+                                        "https://ui-avatars.com/api/?name=${Uri.encodeComponent(resena['nombre'] ?? '?')}&background=random"
                                       ),
-                                      const SizedBox(width: 12),
-                                      Expanded(
-                                        child: Column(
-                                          crossAxisAlignment:
-                                              CrossAxisAlignment.start,
-                                          children: [
-                                            Text(resena['nombre'] ?? '',
-                                                style: const TextStyle(
-                                                    fontWeight: FontWeight.bold,
-                                                    fontSize: 14)),
-                                            const SizedBox(height: 2),
-                                            Text(resena['comentario'] ?? '',
-                                                style: const TextStyle(
-                                                    fontSize: 14,
-                                                    color: Colors.black87)),
-                                          ],
-                                        ),
+                                    ),
+                                    const SizedBox(width: 12),
+                                    Expanded(
+                                      child: Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                          Row(
+                                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                            children: [
+                                              Text(resena['nombre'] ?? '',
+                                                  style: const TextStyle(
+                                                      fontWeight: FontWeight.bold,
+                                                      fontSize: 14)),
+                                              Row(
+                                                children: List.generate(5, (starIndex) {
+                                                  return Icon(
+                                                    starIndex < rating ? Icons.star : Icons.star_border,
+                                                    color: Colors.amber,
+                                                    size: 14,
+                                                  );
+                                                }),
+                                              ),
+                                            ],
+                                          ),
+                                          const SizedBox(height: 6),
+                                          Text(resena['comentario'] ?? '',
+                                              style: const TextStyle(
+                                                  fontSize: 14,
+                                                  color: Colors.black87,
+                                                  height: 1.4)),
+                                        ],
                                       ),
-                                    ],
-                                  ),
+                                    ),
+                                  ],
                                 );
                               },
                             );
